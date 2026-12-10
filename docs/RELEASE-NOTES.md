@@ -1,3 +1,16 @@
+# 1.0.0-rc.7.1 ? GitHub updater pre-release
+
+Adds pinned MIT-licensed Plugin Update Checker 6.0, GitHub Update URI and native
+WordPress update discovery using only exact versioned installation ZIP assets.
+Stable installs skip RCs by default; RC installs follow QA, with an explicit
+boolean deployment override. No source archive/tag/branch fallback or credentials.
+Plugin slug/directory remain `maintenance-reporter`. No RC8 UI/UX work.
+
+Local PHP 8.2/8.3 checks use intercepted HTTP in isolated WordPress; actual
+GitHub Release discovery/download/install awaits approval and publication.
+[Channel policy, package contract and test boundary](GITHUB-UPDATES.md).
+F03 OPEN; STOP ? READY FOR REVIEW. No push, tag or Release was authorized.
+
 # 1.0.0-rc.7 — review pre-release
 
 RC7 adds Compatible Mode alongside the existing Direct Streaming downloads.

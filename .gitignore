@@ -16,6 +16,8 @@
 /docs/*
 !/docs/PUBLIC-RESTORE.md
 !/docs/RELEASE-NOTES.md
+!/docs/GITHUB-UPDATES.md
+!/docs/rc71-deliverable-20261210.json
 
 # Defense in depth, including inside otherwise allowed directories.
 **/.env

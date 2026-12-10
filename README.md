@@ -3,9 +3,9 @@
 Maintenance history, private monthly reports and browser-delivered backups for
 WordPress administrators.
 
-**Version: 1.0.0-rc.7 — pre-release, READY FOR REVIEW.**
+**Version: 1.0.0-rc.7.1 — pre-release, READY FOR REVIEW.**
 **F03 is an open release blocker:** Live QA is still required on the hosting
-where backup responses were interrupted. RC7 is not a stable release or a
+where backup responses were interrupted. RC7.1 is not a stable release or a
 general shared-hosting compatibility guarantee.
 
 ## Features
@@ -69,8 +69,8 @@ Use an isolated test site first and retain an independently verified backup.
 4. Open **Backup Center**, choose the backup contents and method, and follow
    the verification guidance below.
 
-No build step, Composer install or JavaScript framework is required to run the plugin. No GitHub
-update mechanism is implemented. Deactivation is not an uninstall; stored data
+No build step, Composer install or JavaScript framework is required to run the plugin. GitHub Releases updates use bundled Plugin Update Checker 6.0; see
+[update channels and release contract](docs/GITHUB-UPDATES.md). Deactivation is not an uninstall; stored data
 is preserved by default. Destructive uninstall cleanup requires the existing
 explicit opt-in setting and its safety checks.
 
@@ -151,15 +151,15 @@ attribution and the original dependency license. From a Git checkout, with Git
 and Python 3.10+ available, build a new archive using:
 
 ```sh
-python tools/build-release.py --output dist/maintenance-reporter-1.0.0-rc.7.zip
+python tools/build-release.py --output dist/maintenance-reporter-1.0.0-rc.7.1.zip
 ```
 
-The builder checks runtime bytes against the current commit, verifies archive
+The builder preserves existing runtime bytes outside the updater/version integration, verifies archive
 contents/CRC and refuses to overwrite an existing output. Keep previous archives
 separately before choosing a new destination. ZIPs remain excluded from Git;
 creating an archive does not create a tag or GitHub Release.
 
 ## Project status
 
-RC7 is awaiting maintainer review. No stable release or automatic updater is
-provided. Production readiness still depends on the open release gates above.
+RC7.1 is awaiting maintainer review as a pre-release with GitHub updates.
+No stable release is approved. Production readiness still depends on the open release gates above.

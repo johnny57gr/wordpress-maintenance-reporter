@@ -1,0 +1,77 @@
+{
+  "version": "1.0.0-rc.7.1",
+  "status": "STOP - READY FOR REVIEW; pre-release",
+  "base_commit": "b042f08",
+  "started_utc": "2026-12-10T16:57:15Z",
+  "completed_utc": "2026-12-10T17:06:46Z",
+  "elapsed_seconds": 571,
+  "local_time": "10 December 2026, 18:57:15-19:06:46 Europe/Athens",
+  "implementation": {
+    "library": "Plugin Update Checker 6.0 (MIT), pinned upstream bb71d4e; Parsedown 1.8.0 MIT notice included",
+    "selection": "GitHub Release installation assets only; exact version/name/repository URL; no source/tag/branch fallback",
+    "channels": "RC defaults QA; stable defaults stable; explicit boolean MAINTENANCE_REPORTER_PRERELEASE_UPDATES override; separate channel caches",
+    "identity": "maintenance-reporter/maintenance-reporter.php; GitHub Update URI",
+    "runtime": "native WordPress HTTP/transients/cron/upgrader; no tokens or custom server"
+  },
+  "package": {
+    "version": "1.0.0-rc.7.1",
+    "path": "dist/maintenance-reporter-1.0.0-rc.7.1.zip",
+    "entries": 195,
+    "bytes": 317389,
+    "sha256": "cd8db1ca454c51a00d69ef0a72dcec1faacc05b33ac78811b88001610a65b8a3",
+    "crc_and_runtime_byte_identity": true,
+    "fixed_single_root": true,
+    "licenses_present": true,
+    "no_private_files": true,
+    "prior_runtime_files_unchanged": 67,
+    "upstream_byte_identity": true
+  },
+  "local_tests": {
+    "82": {
+      "php": "8.2.36",
+      "wordpress": "7.1.5",
+      "existing_tests": 80,
+      "assertions": 1531,
+      "updater_checks": 37,
+      "explicit_channel_override_checks": 2,
+      "stream_path_checks": 15,
+      "php_lint_files": 104,
+      "all_pass": true,
+      "http": "intercepted local fixtures; connection failure and HTTP 403/404/429/503; no source fallback"
+    },
+    "83": {
+      "php": "8.3.30",
+      "wordpress": "7.1.5",
+      "existing_tests": 80,
+      "assertions": 1531,
+      "updater_checks": 37,
+      "explicit_channel_override_checks": 2,
+      "stream_path_checks": 15,
+      "php_lint_files": 104,
+      "all_pass": true,
+      "http": "intercepted local fixtures; connection failure and HTTP 403/404/429/503; no source fallback"
+    }
+  },
+  "preservation": {
+    "existing_runtime_and_offline_helper_files_byte_identical_except_version_and_entrypoint": 67,
+    "plugin_tables_users_usermeta_options_snapshots": "PASS before/after updater checks and cleanup; excludes only updater cache/cron metadata",
+    "isolated_sites": "existing RC7 PHP 8.2/8.3 only; no plugin installation; no staging/production/live changes",
+    "previous_archives": "retained; no overwrite",
+    "backup": "existing backup/export/authorization/settings/schema/storage/UI code unchanged; targeted unit/stream regressions PASS; no repeated stress test"
+  },
+  "real_github_update_test": {
+    "status": "NOT RUN",
+    "scope": "published project Release discovery, actual asset download and native installed upgrade await approval/publication; seed RC7.1 manually because RC7 lacks updater"
+  },
+  "blockers": [
+    "F03 OPEN: affected-hosting Live QA remains a release blocker."
+  ],
+  "publication": {
+    "push": false,
+    "tag": false,
+    "github_release": false,
+    "rc8_ui_ux": false
+  },
+  "instructions": "docs/GITHUB-UPDATES.md",
+  "private_raw_evidence": ".cache/rc71/checks.json; .cache/rc71/*-native-final.json"
+}
