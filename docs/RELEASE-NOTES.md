@@ -1,3 +1,23 @@
+# 1.0.0-rc.7.2 - F08 initialization compatibility fix (review candidate)
+
+Fixes the initialization error after native replacement of an active RC7 with
+RC7.1. WordPress preserves the completed activation metadata during replacement;
+RC7.1 compared that historical release stamp to its own release version.
+RC7.2 explicitly recognizes the unchanged RC7/RC7.1 initialization contract while
+retaining all authority, schema, dataset, policy and gate checks. It does not
+activate, repair or rewrite an installation when reading it. Unknown or invalid
+initialization remains rejected. No schema, settings, roles or backup changes.
+
+The published RC7.1 Release/asset is preserved. RC7.2 is not published.
+Local native clean installation, RC7 overwrite/core Plugins upgrader and broken
+RC7.1 recovery passed under PHP 8.2/8.3. All 134 HTTP/backup checks and
+83 tests / 1,570 assertions per PHP passed. Original data/settings/permissions
+were preserved. Initial helper/client failures remain recorded in the evidence.
+The final candidate explicitly carries the RC7.2 activation stamp and adds a
+mandatory build-time stamp check. Native RC7.2-to-local-next-version regression
+is required on PHP 8.2/8.3; no RC7.3 Release is created.
+F03 OPEN; F08 awaits owner confirmation. STOP - READY FOR REVIEW.
+
 # 1.0.0-rc.7.1 ? GitHub updater pre-release
 
 Adds pinned MIT-licensed Plugin Update Checker 6.0, GitHub Update URI and native
@@ -11,7 +31,7 @@ GitHub Release discovery/download/install awaits approval and publication.
 [Channel policy, package contract and test boundary](GITHUB-UPDATES.md).
 F03 OPEN; STOP ? READY FOR REVIEW. No push, tag or Release was authorized.
 
-# 1.0.0-rc.7 — review pre-release
+# 1.0.0-rc.7 β€” review pre-release
 
 RC7 adds Compatible Mode alongside the existing Direct Streaming downloads.
 It uses sequential bounded ZIP responses, byte ranges for large files, SHA-256

@@ -1,4 +1,4 @@
-# GitHub updates — RC7.1
+# GitHub updates β€” RC7.1
 
 Repository and Update URI: https://github.com/johnny57gr/wordpress-maintenance-reporter
 
@@ -15,7 +15,7 @@ is not enabled by this plugin.
 An installed `-rc`, `-alpha` or `-beta` version defaults to the QA channel.
 Stable installed versions default to stable releases only. Stable filtering checks
 both GitHub's prerelease flag and the version suffix, including accidentally
-unflagged RCs. RC7.1 is **1.0.0-rc.7.1**, not a stable release.
+unflagged RCs. RC7.2 is **1.0.0-rc.7.2**, not a stable release.
 
 An administrator managing deployment may explicitly configure `wp-config.php`:
 
@@ -30,10 +30,10 @@ options, so changing channels cannot reuse an RC offer from the other channel.
 
 ## Release contract (publication requires owner approval)
 
-- Tag: `v1.0.0-rc.7.1` (or the same version without `v`); mark this as a pre-release.
+- Tag: `v1.0.0-rc.7.2` (or the same version without `v`); mark this as a pre-release.
 - Plugin header, `Bootstrap::VERSION`, release tag and installation asset version
   must agree. Update both version declarations for every future release.
-- Upload **maintenance-reporter-1.0.0-rc.7.1.zip** as a GitHub Release asset.
+- Upload **maintenance-reporter-1.0.0-rc.7.2.zip** as a GitHub Release asset.
   The single root directory must be `maintenance-reporter/`, with
   `maintenance-reporter.php` inside. Preserve this slug and directory permanently.
 - Only a completed, nonempty asset from this repository at the exact expected
@@ -51,17 +51,33 @@ it does not migrate plugin tables, change users/roles, settings or backup code.
 PUC removes its cron hook on deactivation. As with other WordPress plugins,
 normal native installation and update capture run through existing lifecycle hooks.
 
+## Initialization compatibility (F08)
+
+Native WordPress replacement of an active plugin does not rerun its activation
+hook. The stored plugin version records the last completed activation; it is not
+a schema migration version. RC7.2 explicitly accepts the RC7 and RC7.1 activation
+stamps, plus its own, only alongside all existing primary authority, exact schema,
+dataset, active gate, initialization marker and normalized policy/digest checks.
+Unknown stamps and incomplete or damaged initialization are rejected. Reading a
+compatible installation never reactivates it, repairs it or rewrites metadata.
+No database migration or security/permission relaxation is included.
+
 ## Validation boundary
 
-Local checks use intercepted GitHub HTTP responses on existing isolated WordPress
-7.1.5 sites under PHP 8.2/8.3. They exercise PUC discovery, rejection/failure paths
-and actual native update metadata injection. They do not download from a published
-project Release and do not install an update on a live site. The installable ZIP
-is independently checked for CRC, entry bytes, licenses and fixed root path.
+The published RC7.1 Release/installation asset and anonymous SHA-256 download
+were verified separately from the original intercepted-HTTP local checks. RC7.2
+is a local F08 review candidate; no new GitHub tag or Release is approved.
 
-After owner approval and publication, separately test real unauthenticated GitHub
-discovery, asset download and native installation from RC7.1 to a newer approved
-QA release. An RC7 installation has no updater and needs the RC7.1 ZIP installed
-manually first. Confirm unchanged plugin basename, data/settings/permissions and
-backup smoke behavior after that real update. **F03 remains OPEN**; GitHub updater
-tests do not close affected-hosting Live QA. No RC8 UI/UX work is included.
+F08 QA uses native WordPress ZIP installation, activation, upload replacement and
+upgrader paths on fresh isolated PHP 8.2/8.3 WordPress installations. Its result
+and remaining limits are recorded separately. No production installation or
+hosting-wide compatibility certification is implied.
+
+A running RC7.2 installation must not offer the older published RC7.1. A real
+installed upgrade to a future published RC7.2/newer release remains a separate
+step requiring owner approval. RC7 has no updater and needs an approved ZIP
+installed manually first. **F03 remains OPEN**; these checks do not close
+hosting Live QA. No RC8 UI/UX work is included.
+
+Release-time activation stamp check: `python tools/check_activation_stamps.py`.
+The ZIP builder enforces it. See [the compatibility rule and native upgrade gate](ACTIVATION-COMPATIBILITY.md).

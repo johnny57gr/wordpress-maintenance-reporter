@@ -3,9 +3,9 @@
 Maintenance history, private monthly reports and browser-delivered backups for
 WordPress administrators.
 
-**Version: 1.0.0-rc.7.1 — pre-release, READY FOR REVIEW.**
+**Version: 1.0.0-rc.7.2 β€” pre-release, READY FOR REVIEW.**
 **F03 is an open release blocker:** Live QA is still required on the hosting
-where backup responses were interrupted. RC7.1 is not a stable release or a
+where backup responses were interrupted. RC7.2 is not a stable release or a
 general shared-hosting compatibility guarantee.
 
 ## Features
@@ -58,7 +58,7 @@ certified by the local RC7 checks.
 Use an isolated test site first and retain an independently verified backup.
 
 1. When an approved installable pre-release ZIP is available, upload it under
-   **Plugins → Add New → Upload Plugin**, then activate it. Do not treat GitHub's
+   **Plugins β†’ Add New β†’ Upload Plugin**, then activate it. Do not treat GitHub's
    automatically generated source archive as an audited installable release.
 2. For a source installation, create `wp-content/plugins/maintenance-reporter/`
    and copy `maintenance-reporter.php`, `uninstall.php` and the complete `src/`
@@ -151,7 +151,7 @@ attribution and the original dependency license. From a Git checkout, with Git
 and Python 3.10+ available, build a new archive using:
 
 ```sh
-python tools/build-release.py --output dist/maintenance-reporter-1.0.0-rc.7.1.zip
+python tools/build-release.py --output dist/maintenance-reporter-1.0.0-rc.7.2.zip
 ```
 
 The builder preserves existing runtime bytes outside the updater/version integration, verifies archive
@@ -161,5 +161,5 @@ creating an archive does not create a tag or GitHub Release.
 
 ## Project status
 
-RC7.1 is awaiting maintainer review as a pre-release with GitHub updates.
+RC7.2 is awaiting maintainer review as a pre-release with GitHub updates.
 No stable release is approved. Production readiness still depends on the open release gates above.

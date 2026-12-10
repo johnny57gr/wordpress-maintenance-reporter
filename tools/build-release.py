@@ -1,7 +1,7 @@
-"""Build the RC7.1 plugin ZIP from the explicit runtime sources; never overwrite output.
+"""Build the RC7.2 plugin ZIP from the explicit runtime sources; never overwrite output.
 
 Run from a Git checkout with Python 3.10+:
-    python tools/build-release.py --output dist/maintenance-reporter-1.0.0-rc.7.1.zip
+    python tools/build-release.py --output dist/maintenance-reporter-1.0.0-rc.7.2.zip
 No network, build framework, site access or functional changes are involved.
 """
 from pathlib import Path
@@ -11,6 +11,7 @@ import json
 import re
 import subprocess
 import zipfile
+from check_activation_stamps import check
 
 
 def build(output):
@@ -29,8 +30,9 @@ def build(output):
         raise ValueError('Required reviewed source/license files are not tracked.')
     main = (root / 'maintenance-reporter.php').read_text(encoding='utf-8')
     version = re.search(r'^ \* Version: (.+)$', main, re.M).group(1).strip()
-    if version != '1.0.0-rc.7.1':
-        raise ValueError('This packaging recipe targets RC7.1 only.')
+    check(root)  # Reject a version bump that loses the outgoing fresh activation stamp.
+    if version != '1.0.0-rc.7.2':
+        raise ValueError('This packaging recipe targets RC7.2 only.')
     entries = {}
     for name in runtime + ['LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md']:
         path = root / name
@@ -39,7 +41,7 @@ def build(output):
         data = path.read_bytes()
         # Existing behavior outside the updater/version integration must remain exact.
         if name in runtime and name in tracked and name not in (
-                'maintenance-reporter.php', 'src/Bootstrap.php') and data != subprocess.check_output(
+                'maintenance-reporter.php', 'src/Bootstrap.php', 'src/Lifecycle.php') and data != subprocess.check_output(
                 ['git', '-C', str(root), 'show', 'HEAD:' + name]):
             raise ValueError('Uncommitted runtime change: ' + name)
         entries['maintenance-reporter/' + name] = data
@@ -47,6 +49,8 @@ def build(output):
         root / 'tools/restore-compatible.py').read_bytes()
     entries['maintenance-reporter/GITHUB-UPDATES.md'] = (
         root / 'docs/GITHUB-UPDATES.md').read_bytes()
+    entries['maintenance-reporter/ACTIVATION-COMPATIBILITY.md'] = (
+        root / 'docs/ACTIVATION-COMPATIBILITY.md').read_bytes()
     guide = (root / 'docs/PUBLIC-RESTORE.md').read_text(encoding='utf-8')
     guide = guide.replace('tools/restore-compatible.py', 'restore-compatible.py')
     guide = guide.replace('Run from the repository root',

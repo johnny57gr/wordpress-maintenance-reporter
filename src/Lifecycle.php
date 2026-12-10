@@ -8,6 +8,10 @@ final class Lifecycle
     public const OPTION='maintenance_reporter_initialized';
     public const GRANTS_OPTION='maintenance_reporter_initial_grants';
     public const VERSION=2;
+    // These releases share the verified RC7 schema/protocol/settings contract.
+    // Native ZIP replacement does not rerun activation. Keep its completed stamp
+    // as historical metadata; never auto-activate, rewrite it or adopt unknown data.
+    private const COMPATIBLE_ACTIVATIONS=['1.0.0-rc.7','1.0.0-rc.7.1','1.0.0-rc.7.2'];
     public static function isInitialized(): bool
     {
         try{
@@ -17,7 +21,8 @@ final class Lifecycle
                 $p=Authority::option($d,Settings::OPTION,'share');
                 $ok=is_array($s)&&$s['status']==='complete'&&$s['dataset']===$g['dataset_uuid']&&$g['mode']==='active'
                     &&(string)Authority::option($d,Schema::OPTION)==='2'&&(string)Authority::option($d,self::OPTION)==='2'
-                    &&Authority::option($d,Schema::PLUGIN_OPTION)===Bootstrap::VERSION&&is_array($p)&&Settings::normalize($p)===$p&&hash('sha256',serialize($p))===$g['policy_digest'];
+                    &&in_array(Authority::option($d,Schema::PLUGIN_OPTION),[Bootstrap::VERSION,...self::COMPATIBLE_ACTIVATIONS],true)
+                    &&is_array($p)&&Settings::normalize($p)===$p&&hash('sha256',serialize($p))===$g['policy_digest'];
                 $d->commit();return $ok;
             }catch(\Throwable $e){$d->rollback();throw $e;}
         }catch(\Throwable $e){return false;}

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Maintenance Reporter
  * Description: Core, plugin and theme update observations, manual maintenance records and private monthly reports.
- * Version: 1.0.0-rc.7.1
+ * Version: 1.0.0-rc.7.2
  * Plugin URI: https://github.com/johnny57gr/wordpress-maintenance-reporter
  * Update URI: https://github.com/johnny57gr/wordpress-maintenance-reporter
  * License: GPL-2.0-or-later
