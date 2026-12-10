@@ -38,8 +38,8 @@ Actual bounded hosting quota, broad hosting/cache compatibility and production
 deployment are not certified. RC7 remains a pre-release for review. No automatic
 update mechanism, RC8 implementation or stable-release approval is included.
 
-The original RC7 ZIP was inspected separately for publication. It contains the
-runtime and offline helper, but lacks the project's GPL text/NOTICE. Preserve
-that reviewed artifact; a later explicitly approved release package must include
-the project license notices before public distribution. No GitHub Release is
-created by this preparation.
+The approved packaging-only revision adds the project GPL text, NOTICE and
+third-party attribution to the ZIP, retaining the bundled MIT license. Runtime
+and offline-helper code are unchanged. The original archive is preserved locally.
+The reviewed build recipe is `tools/build-release.py`; see README for usage.
+No tag or GitHub Release is created by the repository setup. F03 remains OPEN.

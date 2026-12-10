@@ -69,7 +69,7 @@ Use an isolated test site first and retain an independently verified backup.
 4. Open **Backup Center**, choose the backup contents and method, and follow
    the verification guidance below.
 
-No build step, Composer install or JavaScript framework is required. No GitHub
+No build step, Composer install or JavaScript framework is required to run the plugin. No GitHub
 update mechanism is implemented. Deactivation is not an uninstall; stored data
 is preserved by default. Destructive uninstall cleanup requires the existing
 explicit opt-in setting and its safety checks.
@@ -146,12 +146,20 @@ licensed under **GPL-2.0-or-later**, as stated in [NOTICE](NOTICE), with the GPL
 text in [LICENSE](LICENSE). Bundled ZipStream-PHP 3.1.2 remains MIT-licensed;
 its required notices are preserved. See [third-party notices](THIRD_PARTY_NOTICES.md).
 
-The original locally reviewed RC7 ZIP does not yet include the project's GPL
-text/NOTICE. It must not be published unchanged as a release asset; a separately
-approved packaging-only revision is needed. No Release or push is performed by
-this preparation.
+The reviewed packaging recipe includes the project GPL text, NOTICE, third-party
+attribution and the original dependency license. From a Git checkout, with Git
+and Python 3.10+ available, build a new archive using:
+
+```sh
+python tools/build-release.py --output dist/maintenance-reporter-1.0.0-rc.7.zip
+```
+
+The builder checks runtime bytes against the current commit, verifies archive
+contents/CRC and refuses to overwrite an existing output. Keep previous archives
+separately before choosing a new destination. ZIPs remain excluded from Git;
+creating an archive does not create a tag or GitHub Release.
 
 ## Project status
 
-RC7 is awaiting owner review. No stable release, production deployment, RC8,
-automatic updates or additional UI work is authorized by this repository setup.
+RC7 is awaiting maintainer review. No stable release or automatic updater is
+provided. Production readiness still depends on the open release gates above.

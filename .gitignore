@@ -11,6 +11,7 @@
 !/tools/
 /tools/*
 !/tools/restore-compatible.py
+!/tools/build-release.py
 !/docs/
 /docs/*
 !/docs/PUBLIC-RESTORE.md
