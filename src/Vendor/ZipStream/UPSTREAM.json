@@ -1,0 +1,8 @@
+{
+  "package": "maennchen/zipstream-php",
+  "version": "3.1.2",
+  "archive_root": "maennchen-ZipStream-PHP-3be7d3d/",
+  "download_sha256": "b8727a7f026d3848fda459c3a24b2c1d61320c47bf9f54cf09a02412afb2cca3",
+  "modification": "Existing namespace prefix and 1 MiB read block integration only. No backported fixes or compatibility fork.",
+  "known_limitation": "Upstream directory local header offset >4 GiB defect fixed in 3.2.2; plugin never writes directory entries and always uses default zero-header file streams."
+}

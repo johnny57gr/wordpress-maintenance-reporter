@@ -1,0 +1,21 @@
+Maintenance Reporter 1.0.0-rc.7
+
+Original Maintenance Reporter source, its original assets, the offline restore
+helper and public project documentation are offered under the GNU General Public
+License, version 2 or (at your option) any later version (GPL-2.0-or-later).
+The complete GNU GPL version 2 text is in LICENSE.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See LICENSE for details.
+
+Bundled third-party code retains its own notices and license:
+src/Vendor/ZipStream/ — ZipStream-PHP 3.1.2, MIT License.
+See THIRD_PARTY_NOTICES.md and src/Vendor/ZipStream/LICENSE.
+
+WordPress and WooCommerce names and marks belong to their respective owners.
+This project does not imply affiliation with or endorsement by those projects.
+
+RC7 is a pre-release for review. F03 remains an open release blocker pending
+successful Live QA on the affected hosting. No general hosting certification
+or stable-release approval is claimed.

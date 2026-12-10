@@ -1,0 +1,285 @@
+<?php
+declare(strict_types=1);
+namespace JPTC\MaintenanceReporter;
+
+use JPTC\MaintenanceReporter\Storage\Primary;
+use JPTC\MaintenanceReporter\Vendor\ZipStream\{ZipStream, CompressionMethod};
+
+/** One private bounded metadata checkpoint. No archive or SQL spool. */
+final class CompatibleBackup
+{
+    private const LOCK = 'mrbackup:';
+    public const INITIAL = 4194304;
+    public const MINIMUM = 65536;
+    public const MAXIMUM = 33554432;
+    public const SQL_LIMIT = 268435456;
+    public const SQL_RESPONSE = 67108864;
+    public const MAX_RANGES = 2048;
+    public const OVERHEAD = 262144;
+    private static function mutex(): array
+    {
+        $db = Primary::open(); $key = self::LOCK . substr(hash('sha256', DB_NAME . ':' . ABSPATH), 0, 48);
+        if (!$db->mutex($key, true)) { throw new \RuntimeException('Busy; retry.'); }
+        return [$db, $key];
+    }
+    private static function save(array $job): void
+    {
+        CompatibleState::save($job);
+    }
+    public static function cleanup(): void
+    {
+        [$db, $key] = self::mutex();
+        try {
+            $job = CompatibleState::read();
+            if (($job === null && CompatibleState::metrics()['directory_exists']) || (is_array($job) && $job['expires'] <= time())) { CompatibleState::remove(); }
+        } finally { $db->mutex($key, false); }
+    }
+    public static function discard(): void
+    {
+        if (!CompatibleState::metrics()['directory_exists']) { return; }
+        [$db, $key] = self::mutex();
+        try { CompatibleState::remove(); wp_clear_scheduled_hook('mr_compatible_cleanup'); }
+        finally { $db->mutex($key, false); }
+    }
+    private static function view(array $j): array
+    {
+        $total = array_sum(array_map(static fn($e) => $e[1]['size'], $j['inventory']['entries'] ?? []));
+        return ['id' => $j['id'], 'type' => $j['type'], 'phase' => $j['phase'], 'expires' => $j['expires'],
+            'budget' => $j['budget'], 'verified_parts' => count($j['parts']), 'file_bytes' => $total,
+            'saved_file_bytes' => $j['saved'], 'files' => count($j['inventory']['entries'] ?? []),
+            'sql_done' => $j['sql_done'],
+            'checked_entries' => $j['check'], 'checked_file_bytes' => $j['checked_bytes'] ?? 0,
+            'pending' => $j['pending'] === null ? null : ['seq' => $j['pending']['seq'], 'sha256' => $j['pending']['sha256'], 'bytes' => $j['pending']['bytes']],
+            'error' => $j['error'] ?? null];
+    }
+    public static function manifest(array $j): array
+    {
+        if ($j['phase'] !== 'complete') { throw new \RuntimeException('Backup incomplete.'); }
+        return ['format' => 'mr-compatible-1', 'job' => $j['id'], 'type' => $j['type'], 'complete' => true,
+            'restore_verified' => false, 'files' => array_map(static fn($e) => ['path' => 'wordpress/' . $e[0], 'size' => $e[1]['size']], $j['inventory']['entries'] ?? []),
+            'parts' => $j['parts'], 'excluded_directories' => $j['inventory']['excluded'] ?? [],
+            'checkpoint_storage' => 'Private metadata outside the web root; at most 12 MiB including atomic replacement. No archive/SQL spool.',
+            'consistency' => 'One-request InnoDB SQL snapshot; at most 256 MiB SQL and 64 MiB compressed SQL response. Live files are not an atomic snapshot. Pause writes/updates.'];
+    }
+    /** Stream source data once into a bounded response. No full payload/SQL string or disk spool. */
+    private static function prepare(array $j): array
+    {
+        $i = $j['index']; $offset = $j['offset']; $ranges = []; $bytes = 0;
+        $sql = $j['type'] !== 'files' && !$j['sql_done'];
+        $snapshot = null; $input = null; $archive = '';
+        $responseLimit = ($sql ? self::SQL_RESPONSE : $j['budget']) + self::OVERHEAD;
+        $sink = BackupStream::open(static function (string $piece) use (&$archive, $responseLimit): void {
+            if (strlen($archive) + strlen($piece) > $responseLimit) { throw new \RuntimeException('Response budget exceeded.'); }
+            $archive .= $piece;
+        });
+        if ($sql) {
+            $source = (static function () use (&$snapshot, &$bytes, &$ranges): \Generator {
+                $snapshot = new BackupDatabase(); $hash = hash_init('sha256'); $tail = '';
+                try {
+                    foreach ($snapshot->sql() as $piece) {
+                        $bytes += strlen($piece);
+                        if ($bytes > self::SQL_LIMIT) { throw new \RuntimeException('SQL exceeds the 256 MiB snapshot limit.'); }
+                        hash_update($hash, $piece); $tail = substr($tail . $piece, -128); yield $piece;
+                    }
+                    if (!str_ends_with(rtrim($tail), '-- MR_BACKUP_SQL_COMPLETE')) { throw new \RuntimeException('SQL incomplete.'); }
+                    $ranges[] = ['path' => 'database.sql', 'offset' => 0, 'length' => $bytes, 'sha256' => hash_final($hash)];
+                } finally { $snapshot->close(); }
+            })();
+        } else {
+            $source = (static function () use ($j, &$i, &$offset, &$ranges, &$bytes): \Generator {
+                $files = new BackupFiles(); $entries = $j['inventory']['entries']; $deadline = microtime(true) + 3; $metadata = 0;
+                $plan = $j['pending']['ranges'] ?? null;
+                while ($i < count($entries) && count($ranges) < self::MAX_RANGES && $bytes < $j['budget']) {
+                    if ($plan !== null && count($ranges) === count($plan)) { break; }
+                    if ($plan === null && $ranges && microtime(true) >= $deadline) { break; }
+                    [$name, $stat] = $entries[$i];
+                    $length = $plan !== null ? $plan[count($ranges)]['length'] : min($stat['size'] - $offset, $j['budget'] - $bytes);
+                    $r = ['path' => 'wordpress/' . $name, 'offset' => $offset, 'length' => $length, 'sha256' => str_repeat('0', 64)];
+                    $size = strlen(json_encode($r, JSON_THROW_ON_ERROR)) + 1;
+                    if ($plan === null && $ranges && $metadata + $size > 196608) { break; }
+                    if ($plan !== null && ($plan[count($ranges)]['path'] !== $r['path'] || $plan[count($ranges)]['offset'] !== $offset)) { throw new \RuntimeException('Source changed during retry.'); }
+                    $hash = hash_init('sha256');
+                    foreach ($files->rangeChunks($name, $stat, $offset, $length) as $piece) { hash_update($hash, $piece); yield $piece; }
+                    $r['sha256'] = hash_final($hash); $ranges[] = $r; $metadata += $size;
+                    $bytes += $length; $offset += $length;
+                    if ($offset === $stat['size']) { ++$i; $offset = 0; }
+                }
+                if (!$ranges) { throw new \RuntimeException('No part available.'); }
+            })();
+        }
+        $seq = count($j['parts']) + 1;
+        try {
+            $zip = new ZipStream(outputStream: $sink, sendHttpHeaders: false, defaultCompressionMethod: CompressionMethod::STORE, defaultDeflateLevel: 1);
+            $date = new \DateTimeImmutable('2000-01-01T00:00:00Z');
+            $input = BackupStream::open($source);
+            $zip->addFileFromStream('payload.bin', $input, compressionMethod: $sql ? CompressionMethod::DEFLATE : CompressionMethod::STORE, lastModificationDateTime: $date);
+            fclose($input); $input = null;
+            $description = ['job' => $j['id'], 'seq' => $seq, 'ranges' => $ranges];
+            $zip->addFile('part.json', json_encode($description, JSON_THROW_ON_ERROR), lastModificationDateTime: $date);
+            $zip->finish();
+        } finally { if (is_resource($input)) { fclose($input); } $snapshot?->close(); fclose($sink); }
+        $receipt = $description + ['file' => sprintf('part-%06d.zip', $seq), 'sha256' => hash('sha256', $archive), 'bytes' => strlen($archive)];
+        return [$archive, $receipt + ['next_index' => $i, 'next_offset' => $offset, 'sql' => $sql]];
+    }
+    /** Called under an installation advisory lock, with fresh authorization on every request. */
+    public static function dispatch(string $action, array $input): array
+    {
+        $j = CompatibleState::read();
+        if (is_array($j) && $j['expires'] <= time()) { CompatibleState::remove(); $j = null; }
+        if ($j === null && CompatibleState::metrics()['directory_exists']) { CompatibleState::remove(); }
+        if ($action === 'owned') {
+            if (!is_array($j) || $j['owner'] !== get_current_user_id()) { throw new \RuntimeException('Job unavailable or not owned.'); }
+            return self::view($j);
+        }
+        if ($action === 'create') {
+            if (PHP_INT_SIZE !== 8 || !function_exists('mb_check_encoding') || !extension_loaded('zlib')) { throw new \RuntimeException('ZIP requires 64-bit PHP, mbstring and zlib.'); }
+            if ($j !== null) { throw new \RuntimeException('An existing job must be resumed, cancelled or expire first.'); }
+            $type = $input['type'] ?? '';
+            if (!in_array($type, ['files', 'database', 'full'], true)) { throw new \RuntimeException('Invalid type.'); }
+            $j = ['id' => wp_generate_uuid4(), 'owner' => get_current_user_id(), 'type' => $type, 'expires' => time() + 86400,
+                'phase' => $type === 'database' ? 'transfer' : 'inventory', 'budget' => self::INITIAL, 'inventory' => [],
+                'parts' => [], 'pending' => null, 'index' => 0, 'offset' => 0, 'saved' => 0, 'sql_done' => false, 'check' => 0, 'reduced' => false,
+                'verify_part' => 0, 'verify_range' => 0, 'checked_bytes' => 0];
+            BackupCenter::record($j['id'], $type, 'Compatible Mode started; client save and restore unverified');
+            wp_clear_scheduled_hook('mr_compatible_cleanup');
+            if (!wp_schedule_single_event($j['expires'] + 1, 'mr_compatible_cleanup')) { throw new \RuntimeException('Expiry cleanup unavailable.'); }
+            self::save($j);
+        } else {
+            if (!is_array($j) || $j['owner'] !== get_current_user_id() || !hash_equals($j['id'], (string) ($input['id'] ?? ''))) { throw new \RuntimeException('Job unavailable or not owned.'); }
+        }
+        if ($action === 'cancel') {
+            if ($j['phase'] !== 'complete') { BackupCenter::record($j['id'], $j['type'], 'Compatible Mode cancelled or discarded', 'failure'); }
+            CompatibleState::remove(); wp_clear_scheduled_hook('mr_compatible_cleanup'); return ['cancelled' => true];
+        }
+        if ($action === 'manifest') { return self::manifest($j); }
+        if ($action === 'receipts') { return ['parts' => $j['parts']]; }
+        if ($action === 'status' || $action === 'create') { return self::view($j); }
+        if ($action === 'ack' && in_array($j['phase'], ['checking', 'complete'], true)) {
+            $seq = filter_var($input['seq'] ?? null, FILTER_VALIDATE_INT);
+            if ($seq !== false && $seq > 0 && isset($j['parts'][$seq - 1]) && hash_equals($j['parts'][$seq - 1]['sha256'], (string) ($input['sha256'] ?? ''))) { return self::view($j); }
+            throw new \RuntimeException('Acknowledgement mismatch.');
+        }
+        if ($j['phase'] === 'failed') { throw new \RuntimeException('Job failed; cancel and start a fresh snapshot.'); }
+        try {
+            if ($action === 'inventory' && $j['phase'] === 'inventory') {
+                if ((new BackupFiles())->inventory($j['inventory'])) { $j['phase'] = 'transfer'; }
+            } elseif ($action === 'reduce' && $j['phase'] === 'transfer') {
+                if (($j['pending']['sql'] ?? false) || ($j['type'] !== 'files' && !$j['sql_done'])) { throw new \RuntimeException('SQL requires one bounded response; use Direct Streaming.'); }
+                if ($j['budget'] <= self::MINIMUM) { throw new \RuntimeException('Minimum response budget reached.'); }
+                $j['budget'] = max(self::MINIMUM, intdiv($j['budget'], 2)); $j['pending'] = null; $j['reduced'] = true;
+            } elseif ($action === 'part' && $j['phase'] === 'transfer') {
+                [$archive, $pending] = self::prepare($j);
+                if ($j['pending'] !== null && $j['pending'] !== $pending) { throw new \RuntimeException('Source changed during retry.'); }
+                $j['pending'] = $pending; self::save($j);
+                return ['archive' => $archive, 'receipt' => $pending];
+            } elseif ($action === 'ack' && $j['phase'] === 'transfer') {
+                $seq = filter_var($input['seq'] ?? null, FILTER_VALIDATE_INT);
+                $hash = (string) ($input['sha256'] ?? '');
+                if ($seq !== false && $seq > 0 && $seq <= count($j['parts'])) {
+                    if (!hash_equals($j['parts'][$seq - 1]['sha256'], $hash)) { throw new \RuntimeException('Acknowledgement mismatch.'); }
+                    return self::view($j);
+                }
+                $p = $j['pending'];
+                if ($p === null || $seq !== $p['seq'] || !hash_equals($p['sha256'], $hash)) { throw new \RuntimeException('Acknowledgement mismatch.'); }
+                $j['index'] = $p['next_index']; $j['offset'] = $p['next_offset'];
+                if ($p['sql']) { $j['sql_done'] = true; }
+                else { $j['saved'] += array_sum(array_column($p['ranges'], 'length')); }
+                unset($p['next_index'], $p['next_offset'], $p['sql']);
+                $j['parts'][] = $p; $j['pending'] = null;
+                if (!$j['reduced'] && $j['saved'] > 0 && count($j['parts']) % 2 === 0) {
+                    // Conservative headroom for payload, ZIP, copies and WordPress. Never raise PHP's limit.
+                    $setting = trim((string) ini_get('memory_limit')); $limit = (int) $setting;
+                    $unit = strtolower(substr($setting, -1));
+                    if ($unit === 'g') { $limit *= 1073741824; } elseif ($unit === 'm') { $limit *= 1048576; } elseif ($unit === 'k') { $limit *= 1024; }
+                    $ceiling = $limit < 0 ? self::MAXIMUM : max(self::MINIMUM, intdiv(max(0, $limit - memory_get_usage(true) - 33554432), 2));
+                    $j['budget'] = max(self::MINIMUM, min(self::MAXIMUM, $ceiling, $j['budget'] * 2));
+                }
+                if ($j['index'] === count($j['inventory']['entries'] ?? []) && ($j['type'] === 'files' || $j['sql_done'])) { $j['phase'] = 'checking'; }
+            } elseif ($action === 'check' && $j['phase'] === 'checking') {
+                $files = $j['type'] === 'database' ? null : new BackupFiles();
+                $entries = $j['inventory']['entries'] ?? []; $dirs = $j['inventory']['directories'] ?? [];
+                // Every streamed range already checks its file identity before and after reading.
+                // Avoid a redundant extra open/stat pass over every file. A separate cursor also
+                // lets an older in-progress checkpoint safely recheck all directory signatures.
+                $j['directory_check'] ??= 0;
+                $end = min($j['directory_check'] + 1000, count($dirs)); $deadline = microtime(true) + 2;
+                for (; $j['directory_check'] < $end && microtime(true) < $deadline; ++$j['directory_check']) {
+                    [$dir, $hash] = $dirs[$j['directory_check']]; $files->checkDirectory($dir, $hash);
+                }
+                $j['check'] = $j['directory_check'];
+                if ($j['directory_check'] === count($dirs)) {
+                    // Re-read every captured byte range, also detecting edits with preserved size/timestamps.
+                    $identities = array_column($entries, 1, 0); $read = 0;
+                    while ($j['verify_part'] < count($j['parts']) && $read < $j['budget'] && microtime(true) < $deadline) {
+                        $part = $j['parts'][$j['verify_part']];
+                        while ($j['verify_range'] < count($part['ranges']) && $read < $j['budget'] && microtime(true) < $deadline) {
+                            $r = $part['ranges'][$j['verify_range']];
+                            if ($r['path'] !== 'database.sql') {
+                                $name = substr($r['path'], 10);
+                                $hash = hash_init('sha256');
+                                foreach ($files->rangeChunks($name, $identities[$name], $r['offset'], $r['length']) as $piece) { hash_update($hash, $piece); }
+                                if (hash_final($hash) !== $r['sha256']) { throw new \RuntimeException('Source changed.'); }
+                                $read += $r['length']; $j['checked_bytes'] += $r['length'];
+                            }
+                            ++$j['verify_range'];
+                        }
+                        if ($j['verify_range'] === count($part['ranges'])) { ++$j['verify_part']; $j['verify_range'] = 0; }
+                    }
+                    if ($j['verify_part'] === count($j['parts'])) {
+                        BackupCenter::record($j['id'], $j['type'], 'Compatible Mode parts acknowledged by client; source ranges rechecked; restore unverified');
+                        $j['phase'] = 'complete';
+                    }
+                }
+            } else { throw new \RuntimeException('Invalid checkpoint transition.'); }
+            self::save($j); return self::view($j);
+        } catch (\Throwable $error) {
+            // Retries of network/worker failure keep the last durable checkpoint. Detected source/SQL faults fail closed.
+            $j['phase'] = 'failed'; $j['error'] = self::safeError($error);
+            self::save($j);
+            try { BackupCenter::record($j['id'], $j['type'], 'Compatible Mode failed: ' . $j['error'], 'failure'); } catch (\Throwable $ignored) {}
+            throw new \RuntimeException($j['error']);
+        }
+    }
+    private static function safeError(\Throwable $e): string
+    {
+        $allowed = ['SQL exceeds the 256 MiB snapshot limit.', 'Response budget exceeded.', 'SQL requires one bounded response; use Direct Streaming.',
+            'Source changed.', 'Source changed during retry.', 'Minimum response budget reached.', 'Acknowledgement mismatch.', 'Checkpoint metadata limit.', 'Inventory limit.',
+            'An existing job must be resumed, cancelled or expire first.', 'Job unavailable or not owned.', 'Busy; retry.'];
+        return in_array($e->getMessage(), $allowed, true) ? $e->getMessage() : 'Compatible backup unavailable or incomplete; review limits and start again.';
+    }
+    public static function endpoint(): never
+    {
+        $db = null; $key = ''; $streaming = false; $authorized = false;
+        try {
+            BackupCenter::authorize();
+            $authorized = true;
+            if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { throw new \RuntimeException('POST required.'); }
+            if (!check_ajax_referer('mr_compatible', 'nonce', false)) { wp_send_json_error(['message' => 'Invalid security token.'], 403); }
+            [$db, $key] = self::mutex();
+            $action = is_string($_POST['step'] ?? null) ? $_POST['step'] : '';
+            $result = self::dispatch($action, wp_unslash($_POST));
+            if (isset($result['archive'])) {
+                BackupCenter::authorize();
+                while (ob_get_level()) { if (!ob_end_clean()) { throw new \RuntimeException('Buffer unavailable.'); } }
+                @ini_set('zlib.output_compression', '0');
+                if (ini_get('zlib.output_compression')) { throw new \RuntimeException('Compression unavailable.'); }
+                nocache_headers(); header('Cache-Control: private, no-store'); header('X-Content-Type-Options: nosniff');
+                header('Content-Type: application/zip'); header('Content-Length: ' . strlen($result['archive']));
+                header('X-MR-SHA256: ' . $result['receipt']['sha256']); header('X-MR-Sequence: ' . $result['receipt']['seq']);
+                $streaming = true; $checked = microtime(true);
+                for ($i = 0; $i < strlen($result['archive']); $i += 65536) {
+                    if (microtime(true) - $checked >= 2) { BackupCenter::authorize(); $checked = microtime(true); }
+                    echo substr($result['archive'], $i, 65536); flush(); if (connection_aborted()) { break; }
+                }
+            } else {
+                $db->mutex($key, false); $db = null; wp_send_json_success($result);
+            }
+        } catch (\Throwable $e) {
+            if (!$streaming) {
+                if ($db !== null) { $db->mutex($key, false); $db = null; }
+                wp_send_json_error(['message' => self::safeError($e)], $authorized ? 409 : 403);
+            }
+        } finally { if ($db !== null) { $db->mutex($key, false); } }
+        exit;
+    }
+}
