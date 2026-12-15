@@ -1,8 +1,20 @@
-# Maintenance Reporter 1.0.0-rc.8
+# Maintenance Reporter 1.0.0-rc.8.1 — GitHub pre-release
 
 QA pre-release for controlled testing. This is not Stable 1.0 or a general hosting compatibility certification.
 
-## Changes
+## RC8.1 Compatible Mode
+
+- Add fixed, private-data-free diagnostic codes and stages in Recovery options and details and PHP logs. Older RC8 generic failures remain explicitly unclassified.
+- Separate recoverable checkpoint/transport interruptions from terminal source, integrity and limit failures. Preserve durable receipts and pending-part acknowledgement; never overwrite a possibly committed ACK with an older cursor after ambiguous storage I/O.
+- Restore the current owner's server job even if the browser retains a stale job ID. Disable Continue for terminal or absent jobs; retain Finish backup for saving manifests after server completion.
+- Explain Inventory → Database → Files → Verification, file-byte progress and final source rereading separately from local readback.
+- Store checkpoint metadata as lossless tuples with shared directory/identity dictionaries, indexed range paths and complete binary SHA-256 digests encoded as base64. Keep the 6 MiB atomic-file limit and read older plain checkpoints. Parts, manifests and the offline restore protocol remain unchanged.
+- Apply the minimum-size preflight to the compact representation. Very long or fragmented layouts can still exceed the unchanged limits; the former 26,546-file refusal is preserved as historical evidence rather than the current functional result.
+- Direct Streaming, shared premium CSS, schema, existing history and F09 resource behavior are preserved. Published as an approved GitHub pre-release for controlled testing; no production installation is included.
+
+Existing RC8 plain checkpoints remain readable and migrate losslessly on successful save. New compact private checkpoints require RC8.1 to resume; finish or discard an active job before downgrading. Completed parts, manifests and offline restores retain their existing format. Native RC8 updates without reactivation, history/settings/Client Access preservation, inherited/fresh/forward activation stamps and ZIP/source checks passed locally on PHP 8.2.36/8.3.30. Large backup/restore stress tests were reused from the approved F11 evidence rather than repeated.
+
+## Previous RC8 changes
 
 - Complete the approved RC8 interface updates across seven administration screens: consistent navigation, update-only History with From/To versions, WordPress timezone display, Maintenance recording, grouped Backup History, and simpler client and print reports.
 - Reduce ordinary administration database work by removing duplicate primary initialization. Keep authoritative schema, policy and permission checks at their required boundaries.
@@ -14,11 +26,11 @@ QA pre-release for controlled testing. This is not Stable 1.0 or a general hosti
 
 ## Package and validation
 
-Use the attached `maintenance-reporter-1.0.0-rc.8.zip`, with the permanent `maintenance-reporter/` plugin directory. GitHub source archives are not the reviewed installation package. Requires WordPress 7.1+ and 64-bit PHP 8.2+; targeted local checks use WordPress 7.1.5, PHP 8.2.36/8.3.30 and MySQL.
+Use the attached `maintenance-reporter-1.0.0-rc.8.1.zip`, with the permanent `maintenance-reporter/` plugin directory. GitHub source archives are not the reviewed installation package. Requires WordPress 7.1+ and 64-bit PHP 8.2+; targeted local checks use WordPress 7.1.5, PHP 8.2.36/8.3.30 and MySQL.
 
-The final F10 package retains the approved F09 resource changes. Its SHA-256 is:
+The approved F11 metadata-scalability package retains the accepted F11 diagnostics/recovery and F09/F10 behavior. Its SHA-256 is:
 
-`a8c4760ba18dc81813520edb7182a2fc72596660cd38843a333045c225346f04`
+`eef3d5c350a634cf91d3f0425156f98a6ada8d9aa75eae696ac4fef10614d2ec`
 
 ## Known issues and limits
 

@@ -63,13 +63,20 @@ final class CompatibleBackup
     private static function view(array $j): array
     {
         $total = array_sum(array_map(static fn($e) => $e[1]['size'], $j['inventory']['entries'] ?? []));
+        $diagnostic = $j['diagnostic'] ?? ($j['phase'] === 'failed'
+            ? CompatibleFailure::describe(new \RuntimeException((string) ($j['error'] ?? '')), 'Recovery') : null);
         return ['id' => $j['id'], 'type' => $j['type'], 'phase' => $j['phase'], 'expires' => $j['expires'],
             'budget' => $j['budget'], 'verified_parts' => count($j['parts']), 'file_bytes' => $total,
             'saved_file_bytes' => $j['saved'], 'files' => count($j['inventory']['entries'] ?? []),
             'sql_done' => $j['sql_done'],
             'checked_entries' => $j['check'], 'checked_file_bytes' => $j['checked_bytes'] ?? 0,
             'pending' => $j['pending'] === null ? null : ['seq' => $j['pending']['seq'], 'sha256' => $j['pending']['sha256'], 'bytes' => $j['pending']['bytes']],
-            'error' => $j['error'] ?? null];
+            'error' => $diagnostic['message'] ?? null, 'diagnostic' => $diagnostic,
+            'stage' => $diagnostic['stage'] ?? CompatibleFailure::stage($j),
+            // A completed server job may still need its local manifest saved after a browser interruption.
+            'can_continue' => $j['phase'] !== 'failed',
+            'can_reduce' => $j['phase'] === 'transfer' && ($j['type'] === 'files' || $j['sql_done']) && $j['budget'] > self::MINIMUM,
+            'metadata_bytes' => strlen(CompatibleMetadata::encode($j)), 'metadata_limit' => CompatibleState::LIMIT];
     }
     public static function manifest(array $j): array
     {
@@ -143,6 +150,17 @@ final class CompatibleBackup
     /** Called under an installation advisory lock, with fresh authorization on every request. */
     public static function dispatch(string $action, array $input): array
     {
+        try { return self::dispatchJob($action, $input); }
+        catch (CompatibleFailure $error) { throw $error; }
+        catch (\Throwable $error) {
+            if ($action === 'owned' && $error->getMessage() === 'Job unavailable or not owned.') {
+                throw new CompatibleFailure(CompatibleFailure::describe($error));
+            }
+            throw CompatibleFailure::logged($error, 'Recovery');
+        }
+    }
+    private static function dispatchJob(string $action, array $input): array
+    {
         $j = CompatibleState::read();
         if (is_array($j) && $j['expires'] <= time()) { CompatibleState::remove(); $j = null; }
         if ($j === null && CompatibleState::metrics()['directory_exists']) { CompatibleState::remove(); }
@@ -179,10 +197,21 @@ final class CompatibleBackup
             if ($seq !== false && $seq > 0 && isset($j['parts'][$seq - 1]) && hash_equals($j['parts'][$seq - 1]['sha256'], (string) ($input['sha256'] ?? ''))) { return self::view($j); }
             throw new \RuntimeException('Acknowledgement mismatch.');
         }
-        if ($j['phase'] === 'failed') { throw new \RuntimeException('Job failed; cancel and start a fresh snapshot.'); }
+        if ($j['phase'] === 'failed') {
+            throw new CompatibleFailure(self::view($j)['diagnostic']);
+        }
+        // Keep the last durable cursor and receipts authoritative if any work or save fails.
+        $checkpoint = $j;
+        unset($j['diagnostic'], $j['error']);
         try {
             if ($action === 'inventory' && $j['phase'] === 'inventory') {
-                if ((new BackupFiles())->inventory($j['inventory'])) { $j['phase'] = 'transfer'; }
+                if ((new BackupFiles())->inventory($j['inventory'])) {
+                    // Minimum one descriptor per file. Refuse an impossible job before SQL/ZIP transfer.
+                    // Actual split ranges/receipts may need more; the same hard save limit still applies.
+                    $minimum = CompatibleMetadata::minimumBytes($j);
+                    if ($minimum > CompatibleState::LIMIT) { throw new \RuntimeException('Checkpoint metadata limit.'); }
+                    $j['phase'] = 'transfer';
+                }
             } elseif ($action === 'reduce' && $j['phase'] === 'transfer') {
                 if (($j['pending']['sql'] ?? false) || ($j['type'] !== 'files' && !$j['sql_done'])) { throw new \RuntimeException('SQL requires one bounded response; use Direct Streaming.'); }
                 if ($j['budget'] <= self::MINIMUM) { throw new \RuntimeException('Minimum response budget reached.'); }
@@ -253,19 +282,20 @@ final class CompatibleBackup
             } else { throw new \RuntimeException('Invalid checkpoint transition.'); }
             self::save($j); return self::view($j);
         } catch (\Throwable $error) {
-            // Retries of network/worker failure keep the last durable checkpoint. Detected source/SQL faults fail closed.
-            $j['phase'] = 'failed'; $j['error'] = self::safeError($error);
-            self::save($j);
-            try { BackupCenter::record($j['id'], $j['type'], 'Compatible Mode failed: ' . $j['error'], 'failure'); } catch (\Throwable $ignored) {}
-            throw new \RuntimeException($j['error']);
+            $failure = CompatibleFailure::logged($error, CompatibleFailure::stage($checkpoint));
+            $d = $failure->diagnostic;
+            // A rename may already have committed an ACK. Never roll it back after ambiguous storage I/O.
+            if ($d['code'] !== 'CHECKPOINT_IO') {
+                $checkpoint['diagnostic'] = $d;
+                if (!$d['recoverable']) { $checkpoint['phase'] = 'failed'; }
+                try { self::save($checkpoint); }
+                catch (\Throwable $storageError) { CompatibleFailure::logged($storageError, $d['stage']); }
+            }
+            if (!$d['recoverable']) {
+                try { BackupCenter::record($checkpoint['id'], $checkpoint['type'], 'Compatible Mode failed: ' . $d['code'] . ' (' . $d['stage'] . ')', 'failure'); } catch (\Throwable $ignored) {}
+            }
+            throw $failure;
         }
-    }
-    private static function safeError(\Throwable $e): string
-    {
-        $allowed = ['SQL exceeds the 256 MiB snapshot limit.', 'Response budget exceeded.', 'SQL requires one bounded response; use Direct Streaming.',
-            'Source changed.', 'Source changed during retry.', 'Minimum response budget reached.', 'Acknowledgement mismatch.', 'Checkpoint metadata limit.', 'Inventory limit.',
-            'An existing job must be resumed, cancelled or expire first.', 'Job unavailable or not owned.', 'Busy; retry.'];
-        return in_array($e->getMessage(), $allowed, true) ? $e->getMessage() : 'Compatible backup unavailable or incomplete; review limits and start again.';
     }
     public static function endpoint(): never
     {
@@ -295,9 +325,11 @@ final class CompatibleBackup
                 $db->mutex($key, false); $db = null; wp_send_json_success($result);
             }
         } catch (\Throwable $e) {
+            if ($streaming) { CompatibleFailure::logged($e, 'Delivery'); }
             if (!$streaming) {
                 if ($db !== null) { $db->mutex($key, false); $db = null; }
-                wp_send_json_error(['message' => self::safeError($e)], $authorized ? 409 : 403);
+                $failure = $e instanceof CompatibleFailure ? $e : CompatibleFailure::logged($e, 'Recovery');
+                wp_send_json_error(['message' => $failure->getMessage(), 'diagnostic' => $failure->diagnostic], $authorized ? 409 : 403);
             }
         } finally { if ($db !== null) { $db->mutex($key, false); } }
         exit;

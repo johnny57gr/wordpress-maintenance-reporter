@@ -11,7 +11,7 @@ final class Lifecycle
     // These releases share the verified RC7 schema/protocol/settings contract.
     // Native ZIP replacement does not rerun activation. Keep its completed stamp
     // as historical metadata; never auto-activate, rewrite it or adopt unknown data.
-    private const COMPATIBLE_ACTIVATIONS=['1.0.0-rc.7','1.0.0-rc.7.1','1.0.0-rc.7.2','1.0.0-rc.8'];
+    private const COMPATIBLE_ACTIVATIONS=['1.0.0-rc.7','1.0.0-rc.7.1','1.0.0-rc.7.2','1.0.0-rc.8','1.0.0-rc.8.1'];
     public static function isInitialized(): bool
     {
         try{

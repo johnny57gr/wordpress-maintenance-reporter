@@ -8,7 +8,30 @@ document.addEventListener('DOMContentLoaded', () => {
     const method = document.getElementById('mr-backup-method');
     const key = 'mr-compatible:' + location.origin + location.pathname;
     let id = localStorage.getItem(key), directory = null, running = false, controller = null, cancelling = false;
+    let currentJob = null, diagnostic = null;
     const status = text => { el('status').textContent = text; };
+    const stop = message => Object.assign(Error(message), { local: true });
+    function showDiagnostic(value) {
+        diagnostic = value;
+        el('diagnostic').textContent = value ? value.message + ' Code: ' + value.code + ' · Stage: ' + value.stage + ' · ' + (value.recoverable ? 'Recoverable: correct the issue, then continue.' : 'Terminal: this job cannot continue. Keep local parts; clear the job before a new backup.') : 'No failure recorded.';
+        if (value) el('diagnostic').closest('details').open = true;
+    }
+    function controls() {
+        const terminal = diagnostic && !diagnostic.recoverable;
+        el('resume').disabled = running || cancelling || !id || !!terminal || (currentJob && !currentJob.can_continue);
+        el('reduce').disabled = running || cancelling || !!terminal || !currentJob || !currentJob.can_reduce;
+        el('start').disabled = running || cancelling || !!id;
+    }
+    function render(job) {
+        currentJob = job;
+        showDiagnostic(job.diagnostic);
+        el('resume').textContent = job.phase === 'complete' ? 'Finish backup' : 'Continue backup';
+        const mb = bytes => (bytes / 1048576).toFixed(1) + ' MiB';
+        status(job.error || ('Stage: ' + job.stage + ' · ' + job.verified_parts + ' verified parts · ' + mb(job.saved_file_bytes) + ' / ' + mb(job.file_bytes)));
+        el('detail').textContent = job.files + ' files · source checked ' + mb(job.checked_file_bytes) + ' (final verification only) · file part limit ' + mb(job.budget) + ' · metadata ' + mb(job.metadata_bytes) + ' / ' + mb(job.metadata_limit) + (directory ? ' · local readback enabled' : ' · automatic downloads: local save remains unverified');
+        el('progress').value = job.file_bytes ? job.saved_file_bytes / job.file_bytes * 100 : 0;
+        controls();
+    }
     const hex = async buffer => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', buffer)), v => v.toString(16).padStart(2, '0')).join('');
     method.addEventListener('change', () => {
         el('controls').hidden = method.value !== 'compatible';
@@ -28,17 +51,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 while (true) {
                     const { value, done } = await reader.read(); if (done) break;
                     size += value.byteLength;
-                    if (size > maximum) { await reader.cancel(); throw Error('The response exceeded its safety limit. No acknowledgement was sent.'); }
+                    if (size > maximum) { await reader.cancel(); throw stop('The response exceeded its safety limit. No acknowledgement was sent.'); }
                     chunks.push(value);
                 }
                 const buffer = new Uint8Array(size); let position = 0;
                 for (const chunk of chunks) { buffer.set(chunk, position); position += chunk.byteLength; }
                 const hash = await hex(buffer);
-                if (hash !== response.headers.get('X-MR-SHA256')) throw Error('Part SHA-256 mismatch; no acknowledgement sent.');
+                if (hash !== response.headers.get('X-MR-SHA256')) throw stop('Part SHA-256 mismatch; no acknowledgement sent.');
                 return { buffer, hash, seq: Number(response.headers.get('X-MR-Sequence')) };
             }
             const result = await response.json();
-            if (!response.ok || !result.success) throw Error((result.data && result.data.message) || 'Request failed.');
+            if (!response.ok || !result.success) {
+                const error = stop((result.data && result.data.message) || 'Request failed.');
+                error.diagnostic = result.data && result.data.diagnostic;
+                throw error;
+            }
             return result.data;
         } finally { clearTimeout(timer); if (controller === activeController) controller = null; }
     }
@@ -64,7 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         directory = await window.showDirectoryPicker({ mode: 'readwrite', id: 'maintenance-reporter-backup' });
         if (!resume) {
-            for await (const entry of directory.values()) { throw Error('Choose an empty folder for a new backup. Existing backups will not be overwritten.'); }
+            for await (const entry of directory.values()) { throw stop('Choose an empty folder for a new backup. Existing backups will not be overwritten.'); }
         }
         try { await handleStore('put', directory); } catch (_) { /* Explicit picker works without persisted handles. */ }
     }
@@ -74,7 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const writer = await handle.createWritable();
             try { await writer.write(buffer); await writer.close(); } catch (error) { try { await writer.abort(); } catch (_) {} throw error; }
             const file = await handle.getFile();
-            if (file.size !== buffer.byteLength || await hex(await file.arrayBuffer()) !== hash) throw Error('Saved part verification failed.');
+            if (file.size !== buffer.byteLength || await hex(await file.arrayBuffer()) !== hash) throw stop('Saved part verification failed.');
         } else {
             const url = URL.createObjectURL(new Blob([buffer], { type: 'application/octet-stream' }));
             const link = document.createElement('a'); link.href = url; link.download = name; document.body.append(link); link.click(); link.remove();
@@ -85,11 +112,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const { parts } = await call('receipts');
         const chosen = Array.from(el('local').files);
         for (const part of parts) {
-            if (!running) throw Error('Backup stopped.');
+            if (!running) throw stop('Backup stopped.');
             status('Checking local part ' + part.seq + ' / ' + parts.length);
             const file = directory ? await (await directory.getFileHandle(part.file)).getFile() : chosen.find(f => f.name === part.file);
             if (!file || file.size !== part.bytes || await hex(await file.arrayBuffer()) !== part.sha256) {
-                throw Error('Missing or damaged saved part ' + part.file + '. Keep the job; recover the original part or cancel and restart.');
+                throw stop('Missing or damaged saved part ' + part.file + '. Keep the job; recover the original part or cancel and restart.');
             }
         }
     }
@@ -99,12 +126,17 @@ document.addEventListener('DOMContentLoaded', () => {
         status('Preparing local folder and job checkpoint…');
         el('cancel').disabled = !id;
         try {
-            if (!crypto.subtle) throw Error('SHA-256 requires HTTPS or localhost.');
+            if (!crypto.subtle) throw stop('SHA-256 requires HTTPS or localhost.');
+            if (resume) {
+                const existing = await call(id ? 'status' : 'owned');
+                id = existing.id; localStorage.setItem(key, id); render(existing);
+                if (!existing.can_continue) throw Object.assign(stop(existing.error || 'This job cannot continue safely.'), { diagnostic: existing.diagnostic });
+            }
             await choose(resume);
             if (!running) return;
             let job = null;
             if (!resume) {
-                if (id) throw Error('Resume or cancel the existing job first.');
+                if (id) throw stop('Resume or cancel the existing job first.');
                 job = await call('create', { type: el('type').value }); id = job.id; localStorage.setItem(key, id);
                 el('cancel').disabled = false;
             }
@@ -113,11 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (reduce) job = await call('reduce');
             if (!job) job = await call('status');
             while (running) {
-                const mb = bytes => (bytes / 1048576).toFixed(1) + ' MiB';
-                const phases = { inventory: 'Preparing the file list…', transfer: !job.sql_done && job.type !== 'files' ? 'Exporting a consistent database snapshot…' : 'Saving your backup…', checking: 'Checking the original files…' };
-                status((phases[job.phase] || 'Finishing…') + ' ' + job.verified_parts + ' verified parts · ' + mb(job.saved_file_bytes) + ' / ' + mb(job.file_bytes));
-                if (el('detail')) el('detail').textContent = job.files + ' files · source checked ' + mb(job.checked_file_bytes) + ' · file part limit ' + mb(job.budget) + (directory ? ' · local readback enabled' : ' · automatic downloads: local save remains unverified');
-                el('progress').value = job.file_bytes ? job.saved_file_bytes / job.file_bytes * 100 : 0;
+                render(job);
                 if (job.phase === 'inventory') job = await call('inventory');
                 else if (job.phase === 'transfer') {
                     // A persisted part can be acknowledged after a lost response/ACK without re-exporting SQL.
@@ -143,10 +171,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     await save('backup-manifest.sha256', checksum, await hex(checksum));
                     status('Transfer complete. ' + job.verified_parts + ' verified parts. ' + (directory ? 'Local files saved and read back. ' : 'Fallback save is unverified; check all local downloads. ') + 'Run the offline restore helper to verify completeness and recoverability. Job retained until cancelled or expired.');
                     el('progress').value = 100; break;
-                } else throw Error(job.error || 'Job failed; cancel and start again.');
+                } else throw Object.assign(stop(job.error || 'Job failed; cancel and start again.'), { diagnostic: job.diagnostic });
             }
-        } catch (error) { status('Stopped: ' + error.message + ' Retry/resume keeps the last acknowledged checkpoint.'); }
-        finally { running = false; el('cancel').disabled = false; el('start').disabled = false; el('resume').disabled = false; }
+        } catch (error) {
+            const d = error.diagnostic || { code: 'LOCAL_OR_NETWORK', stage: currentJob ? currentJob.stage : 'Recovery', recoverable: true,
+                message: error.local ? error.message : 'The local folder or network request could not be completed. Check folder access and the connection, then continue.' };
+            showDiagnostic(d);
+            status('Stopped: ' + d.message + (d.recoverable ? ' The durable checkpoint will be checked before continuing.' : ' This job cannot continue safely.'));
+        }
+        finally { running = false; el('cancel').disabled = false; controls(); }
     }
     el('start').addEventListener('click', () => run(false));
     el('resume').addEventListener('click', () => run(true));
@@ -157,12 +190,24 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             if (!id) {
                 try { id = (await call('owned')).id; }
-                catch (error) { if (error.message !== 'Job unavailable or not owned.') throw error; }
+                catch (error) { if (!error.diagnostic || error.diagnostic.code !== 'JOB_UNAVAILABLE') throw error; }
             }
             if (id) await call('cancel'); id = null; localStorage.removeItem(key); await handleStore('delete');
+            currentJob = null; showDiagnostic(null);
             status('Job cancelled. Server checkpoint removed. Local files remain in your folder; remove them separately.');
         } catch (error) { status('Cancellation not confirmed: ' + error.message + ' Retry when the current request releases its lock.'); }
-        finally { cancelling = false; }
+        finally { cancelling = false; controls(); }
     });
-    if (id) status('An existing job can be resumed. Select its original folder.');
+    controls();
+    // Read-only discovery also restores terminal/recoverable controls after a page reload.
+    call('owned').then(job => {
+        if (running || cancelling) return;
+        id = job.id; localStorage.setItem(key, id); render(job); el('cancel').disabled = false;
+    }).catch(error => {
+        if (running || cancelling) return;
+        if (error.diagnostic && error.diagnostic.code === 'JOB_UNAVAILABLE') {
+            id = null; localStorage.removeItem(key); currentJob = null;
+        } else if (error.diagnostic) { showDiagnostic(error.diagnostic); }
+        controls();
+    });
 });

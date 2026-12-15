@@ -5,7 +5,7 @@ namespace JPTC\MaintenanceReporter;
 
 final class Bootstrap
 {
-    public const VERSION = '1.0.0-rc.8';
+    public const VERSION = '1.0.0-rc.8.1';
     private static bool $loaded = false;
 
     public static function register(string $file): void

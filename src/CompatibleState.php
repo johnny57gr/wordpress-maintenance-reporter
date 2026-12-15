@@ -32,7 +32,7 @@ final class CompatibleState
             if (!$create) { return null; }
             if (!@mkdir($path, 0700) && !is_dir($path)) { throw new \RuntimeException('Private checkpoint directory unavailable.'); }
         }
-        $stat = lstat($path);
+        $stat = @lstat($path);
         if (!$stat || is_link($path) || !is_dir($path) || self::normal((string) realpath($path)) !== $path
             || (PHP_OS_FAMILY !== 'Windows' && ($stat['mode'] & 0077) !== 0)) { throw new \RuntimeException('Unsafe checkpoint directory.'); }
         return $path;
@@ -49,34 +49,32 @@ final class CompatibleState
     {
         $dir = self::directory();
         if ($dir === null || !self::regular($dir . '/checkpoint.json')) { return null; }
-        $raw = file_get_contents($dir . '/checkpoint.json', false, null, 0, self::LIMIT + 1);
+        $raw = @file_get_contents($dir . '/checkpoint.json', false, null, 0, self::LIMIT + 1);
         if ($raw === false || strlen($raw) > self::LIMIT) { throw new \RuntimeException('Checkpoint unavailable.'); }
-        $job = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
-        if (!is_array($job)) { throw new \RuntimeException('Checkpoint unavailable.'); }
-        return $job;
+        return CompatibleMetadata::decode($raw);
     }
     public static function save(array $job): void
     {
-        $raw = json_encode($job, JSON_THROW_ON_ERROR);
+        $raw = CompatibleMetadata::encode($job);
         if (strlen($raw) > self::LIMIT) { throw new \RuntimeException('Checkpoint metadata limit.'); }
         $dir = self::directory(true); $next = $dir . '/checkpoint.new'; $current = $dir . '/checkpoint.json';
-        if (self::regular($next) && !unlink($next)) { throw new \RuntimeException('Checkpoint cleanup unavailable.'); }
+        if (self::regular($next) && !@unlink($next)) { throw new \RuntimeException('Checkpoint cleanup unavailable.'); }
         self::regular($current);
         $h = @fopen($next, 'xb');
         if ($h === false) { throw new \RuntimeException('Checkpoint unavailable.'); }
         try {
-            if (!chmod($next, 0600)) { throw new \RuntimeException('Checkpoint permissions unavailable.'); }
+            if (!@chmod($next, 0600)) { throw new \RuntimeException('Checkpoint permissions unavailable.'); }
             for ($offset = 0; $offset < strlen($raw);) {
-                $written = fwrite($h, substr($raw, $offset, 65536));
+                $written = @fwrite($h, substr($raw, $offset, 65536));
                 if ($written === false || $written === 0) { throw new \RuntimeException('Checkpoint unavailable.'); }
                 $offset += $written;
             }
-            if (!fflush($h) || !fsync($h)) { throw new \RuntimeException('Checkpoint persistence unavailable.'); }
+            if (!@fflush($h) || !@fsync($h)) { throw new \RuntimeException('Checkpoint persistence unavailable.'); }
         } finally { fclose($h); }
         // On failure the previous checkpoint remains authoritative; a killed worker leaves at most one .new file.
-        if (!rename($next, $current)) { throw new \RuntimeException('Atomic checkpoint replacement unavailable.'); }
+        if (!@rename($next, $current)) { throw new \RuntimeException('Atomic checkpoint replacement unavailable.'); }
         // Verify persisted bytes without decoding a second full inventory beside the live job/ZIP.
-        $storedHash = hash_file('sha256', $current);
+        $storedHash = @hash_file('sha256', $current);
         if (!is_string($storedHash) || !hash_equals(hash('sha256', $raw), $storedHash)) { throw new \RuntimeException('Checkpoint unavailable.'); }
     }
     public static function remove(): void
