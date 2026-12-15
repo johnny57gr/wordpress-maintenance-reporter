@@ -7,3 +7,7 @@ body{color:#172443;background:#edf2fc}main{max-width:1000px;border-radius:12px;p
 .empty-report{padding:18px;border:1px solid #d6e1f3;border-radius:8px;color:#465474;background:#f8faff}
 @media print{.report-section.is-empty{display:none}.empty-report{font-size:9pt;padding:10pt;margin:12pt 0}tbody tr:last-child{break-after:avoid-page}}
 @media print{tbody tr:last-child{break-after:auto}.report-section:last-of-type tbody tr:last-child{break-after:avoid-page}}
+
+.mr-backup-history th:first-child{width:20%}.mr-backup-history th:nth-child(2){width:20%}.mr-backup-history th:nth-child(3){width:15%}.mr-backup-history th:nth-child(4){width:12%}.mr-backup-history th:last-child{width:33%}.mr-backup-history small{display:block} .mr-backup-history td p{margin:5px 0 0}
+
+.report-updates th:first-child{width:18%}.report-updates th:nth-child(2){width:42%}.report-updates th:nth-child(3),.report-updates th:nth-child(4){width:20%}.report-updates .badge{margin-top:7px}

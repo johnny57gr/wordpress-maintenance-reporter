@@ -79,6 +79,8 @@ final class Recorder
             'status' => 'unknown', 'verification' => 'unverified', 'client_summary' => $type === 'core' ? 'WordPress Core update observed; outcome unknown.' : 'Component update observed; outcome unknown.']);
         $this->attempts[$id] = ['type' => $type, 'key' => $key, 'auto' => $auto, 'target' => $target, 'bound' => false, 'ambiguous' => false];
         $this->byComponent[$type . ':' . $key][] = $id;
+        // A killed native update request still gets a bounded expiry pass without an admin visit.
+        if (function_exists('wp_next_scheduled')) { \JPTC\MaintenanceReporter\Maintenance::scheduleRecovery(time() + 610); }
         // Repeated same-component attempts in one request lack a native per-attempt final token.
         // Keep separate events, but quarantine callbacks rather than choose the newest one.
         if (count($this->byComponent[$type . ':' . $key]) > 1) {

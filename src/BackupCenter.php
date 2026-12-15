@@ -82,7 +82,7 @@ final class BackupCenter
             submit_button(__('Download', 'maintenance-reporter') . ' · ' . __($label, 'maintenance-reporter'), 'primary', 'submit', false);
             echo '</form><small>' . esc_html__('Direct download · no server copy retained', 'maintenance-reporter') . '</small></section>';
         }
-        echo '</div><p><a href="' . esc_url(admin_url('admin.php?page=maintenance-reporter&kind=backup_record')) . '">' . esc_html__('View backup operations and manual records', 'maintenance-reporter') . '</a></p>';
+        echo '</div><p><a href="' . esc_url(admin_url('admin.php?page=maintenance-reporter-backup-center#backup-history')) . '">' . esc_html__('View backup operations and manual records', 'maintenance-reporter') . '</a></p>';
     }
     public static function record(string $run, string $type, string $phase, string $status = 'unknown'): void
     {

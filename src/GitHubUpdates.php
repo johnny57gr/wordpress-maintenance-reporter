@@ -47,8 +47,22 @@ final class GitHubUpdates
         $prereleases = self::allowsPrereleases(Bootstrap::VERSION);
         $api = new GitHubApi(self::REPOSITORY);
         self::configure($api, Bootstrap::VERSION, $prereleases);
-        self::$checker = new PluginUpdateChecker($api, $file, self::SLUG, 12,
-            'mr_github_updates_' . ($prereleases ? 'qa' : 'stable'));
+        self::$checker = new class($api, $file, self::SLUG, 12,
+            'mr_github_updates_' . ($prereleases ? 'qa' : 'stable')) extends PluginUpdateChecker {
+            public function checkForUpdates() {
+                global $wpdb;
+                $key = 'mrgithub:' . substr(hash('sha256', DB_NAME . ':' . $wpdb->prefix), 0, 48);
+                if ((int) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s,0)', $key)) !== 1) { return $this->getUpdate(); }
+                try {
+                    // Refresh PUC's own persistent state under the lock, including stale concurrent requests.
+                    wp_cache_delete($this->optionName, 'options');
+                    wp_cache_delete('alloptions', 'options'); wp_cache_delete('notoptions', 'options');
+                    $this->updateState = new \YahnisElsts\PluginUpdateChecker\v6p0\StateStore($this->optionName);
+                    if ($this->getUpdateState()->timeSinceLastCheck() < 60) { return $this->getUpdate(); }
+                    return parent::checkForUpdates();
+                } finally { $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $key)); }
+            }
+        };
         self::$checker->setBranch('main');
         // PUC normally tries tags/branches after a failed release lookup. Never do that here.
         add_filter(self::$checker->getUniqueName('vcs_update_detection_strategies'),
@@ -63,5 +77,14 @@ final class GitHubUpdates
                 $info->download_url ?? '') === 1 ? $info : null;
         };
         add_filter(self::$checker->getUniqueName('request_info_result'), $validate);
+        add_filter('site_transient_update_plugins', static function ($updates) use ($file) {
+            $plugin = plugin_basename($file);
+            foreach (['response', 'no_update'] as $bucket) {
+                if (isset($updates->{$bucket}[$plugin]) && is_object($updates->{$bucket}[$plugin])) {
+                    $updates->{$bucket}[$plugin]->icons = ['svg' => plugins_url('assets/icon.svg', $file)];
+                }
+            }
+            return $updates;
+        });
     }
 }

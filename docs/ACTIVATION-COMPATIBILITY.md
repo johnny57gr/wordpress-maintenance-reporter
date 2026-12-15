@@ -65,5 +65,13 @@ packaging; implicit acceptance through VERSION is insufficient for release.
 Every future release must apply the carry-forward rule above; this is not a claim
 that arbitrary future schemas or releases are compatible.
 
-F03 remains OPEN. F08 also awaits confirmation on the owner's affected site.
-STOP before commit, push, tag or Release while this new blocker remains open.
+## RC8 UI release
+
+RC8 explicitly retains RC7, RC7.1 and RC7.2 and adds its own RC8 activation stamp.
+Schema, stored policy, authority and initialization/recovery logic are unchanged.
+The legacy reporting timezone remains stored for data preservation; display and
+calendar periods now use WordPress timezone APIs without rewriting that policy.
+
+F03 remains OPEN. The owner reports restored live operation after reactivation;
+F08's definitive resolution remains required before stable. No push, tag or
+GitHub Release is authorized as part of RC8 delivery.

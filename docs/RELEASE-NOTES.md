@@ -1,3 +1,35 @@
+# Maintenance Reporter 1.0.0-rc.8
+
+QA pre-release for controlled testing. This is not Stable 1.0 or a general hosting compatibility certification.
+
+## Changes
+
+- Complete the approved RC8 interface updates across seven administration screens: consistent navigation, update-only History with From/To versions, WordPress timezone display, Maintenance recording, grouped Backup History, and simpler client and print reports.
+- Reduce ordinary administration database work by removing duplicate primary initialization. Keep authoritative schema, policy and permission checks at their required boundaries.
+- Bound and throttle observation recovery using native WP-Cron. Serialize updater checks using the existing database connection and refresh native PUC state under the lock.
+- Add bounded cleanup retries, a persistent pending-cleanup notice and a nonce-protected explicit retry. Checkpoint legacy activation backfill in bounded pages.
+- Avoid loading report facts that the report does not display, and preserve indexed backup phase lookup.
+- Correct submit/button/reset styling so shared text-field rules no longer override button hover, focus and active backgrounds. This is the only F10 runtime change from F09.
+- Preserve compatible RC7, RC7.1, RC7.2 and RC8 activation stamps, without automatic reactivation or rewriting historical activation metadata. Carry-forward validation remains required for future releases.
+
+## Package and validation
+
+Use the attached `maintenance-reporter-1.0.0-rc.8.zip`, with the permanent `maintenance-reporter/` plugin directory. GitHub source archives are not the reviewed installation package. Requires WordPress 7.1+ and 64-bit PHP 8.2+; targeted local checks use WordPress 7.1.5, PHP 8.2.36/8.3.30 and MySQL.
+
+The final F10 package retains the approved F09 resource changes. Its SHA-256 is:
+
+`a8c4760ba18dc81813520edb7182a2fc72596660cd38843a333045c225346f04`
+
+## Known issues and limits
+
+- **F03 remains OPEN:** interrupted backup responses require final verification on the affected hosting. LiteSpeed/CloudLinux attribution remains unconfirmed.
+- **F08 remains OPEN** until final verification on real hosting. Local activation-stamp compatibility checks do not close this finding.
+- The cause of the reported F09 production incident / HTTP 503 remains unconfirmed.
+- Backups remain unverified until independently restored. Native cron cleanup depends on working cron/traffic; host, proxy and account limits still apply.
+- No production installation or Stable 1.0 is included in this release.
+
+---
+
 # 1.0.0-rc.7.2 - F08 initialization compatibility fix (review candidate)
 
 Fixes the initialization error after native replacement of an active RC7 with

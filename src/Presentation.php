@@ -46,10 +46,22 @@ final class Presentation
         return self::label($type) . ' (' . __('name unavailable', 'maintenance-reporter') . ')';
     }
 
-    public static function date(string $utc, ?string $zone = null, string $format = 'd M Y, H:i:s T (P)'): string
+    /** WordPress supports named zones and fixed UTC offsets. Stored policy remains untouched. */
+    public static function timezone(): string
+    {
+        return wp_timezone_string();
+    }
+
+    public static function validTimezone(string $zone): bool
+    {
+        return in_array($zone, timezone_identifiers_list(), true)
+            || preg_match('/^[+-](?:0[0-9]|1[0-3]):[0-5][0-9]$|^[+-]14:00$/D', $zone) === 1;
+    }
+
+    public static function date(string $utc, ?string $zone = null, string $format = 'd M Y, H:i'): string
     {
         Storage\Validation::date($utc);
-        $zone ??= Settings::get()['reporting_timezone'];
+        $zone ??= self::timezone();
         $date = new \DateTimeImmutable($utc, new \DateTimeZone('UTC'));
         return wp_date($format, $date->getTimestamp(), new \DateTimeZone($zone));
     }
@@ -58,7 +70,7 @@ final class Presentation
     public static function dayBoundary(string $day, string $zone, bool $next = false): string
     {
         Storage\Validation::date($day . ' 00:00:00');
-        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/D', $day) || !in_array($zone, timezone_identifiers_list(), true)) {
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/D', $day) || !self::validTimezone($zone)) {
             throw new \InvalidArgumentException('Invalid calendar boundary.');
         }
         $calendar = new \DateTimeImmutable($day, new \DateTimeZone('UTC'));
@@ -73,7 +85,7 @@ final class Presentation
         $local = str_replace('T', ' ', $local);
         if (strlen($local) === 16) { $local .= ':00'; }
         Storage\Validation::date($local);
-        if (!in_array($fold, ['', 'first', 'second'], true) || !in_array($zone, timezone_identifiers_list(), true)) {
+        if (!in_array($fold, ['', 'first', 'second'], true) || !self::validTimezone($zone)) {
             throw new \InvalidArgumentException('Choose a valid timezone and daylight-saving occurrence.');
         }
         $tz = new \DateTimeZone($zone);
@@ -104,7 +116,7 @@ final class Presentation
     public static function versions(array $row): string
     {
         $parts = [];
-        foreach (['from_version' => 'From', 'target_version' => 'Target', 'observed_version' => 'Observed'] as $key => $label) {
+        foreach (['from_version' => 'From', 'observed_version' => 'To'] as $key => $label) {
             $parts[] = __($label, 'maintenance-reporter') . ': ' . (($row[$key] ?? null) ?: __('Not recorded', 'maintenance-reporter'));
         }
         return implode(' · ', $parts);

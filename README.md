@@ -3,10 +3,13 @@
 Maintenance history, private monthly reports and browser-delivered backups for
 WordPress administrators.
 
-**Version: 1.0.0-rc.7.2 β€” pre-release, READY FOR REVIEW.**
-**F03 is an open release blocker:** Live QA is still required on the hosting
-where backup responses were interrupted. RC7.2 is not a stable release or a
-general shared-hosting compatibility guarantee.
+**Version: 1.0.0-rc.8 — QA pre-release.**
+F03 and F08 remain open pending final verification on real hosting. The cause of
+the reported F09 production incident / HTTP 503 remains unconfirmed. RC8 is not
+Stable 1.0 or a general shared-hosting compatibility guarantee.
+
+Download the reviewed [RC8 installation ZIP](https://github.com/johnny57gr/wordpress-maintenance-reporter/releases/download/v1.0.0-rc.8/maintenance-reporter-1.0.0-rc.8.zip).
+See [RC8 release notes](docs/RELEASE-NOTES.md) for UI, resource and button fixes.
 
 ## Features
 
@@ -31,7 +34,7 @@ general shared-hosting compatibility guarantee.
 
 ## Requirements and supported profile
 
-| Component | RC7 requirement / scope |
+| Component | RC8 requirement / scope |
 |---|---|
 | WordPress | Single-site; plugin header declares WordPress 7.1 or later |
 | PHP | 64-bit PHP 8.2 or later; targeted local validation on PHP 8.2 and 8.3 |

@@ -26,13 +26,32 @@ final class CompatibleBackup
     {
         CompatibleState::save($job);
     }
-    public static function cleanup(): void
+    public static function cleanup(): ?int
     {
         [$db, $key] = self::mutex();
         try {
             $job = CompatibleState::read();
             if (($job === null && CompatibleState::metrics()['directory_exists']) || (is_array($job) && $job['expires'] <= time())) { CompatibleState::remove(); }
+            return is_array($job) && $job['expires'] > time() ? $job['expires'] + 1 : null;
         } finally { $db->mutex($key, false); }
+    }
+    public static function cleanupCron(int $attempt = 0): void
+    {
+        try {
+            $next = self::cleanup();
+            wp_clear_scheduled_hook('mr_compatible_cleanup');
+            if ($next !== null && !wp_schedule_single_event($next, 'mr_compatible_cleanup')) {
+                throw new \RuntimeException('Expiry cleanup scheduling unavailable.');
+            }
+            delete_option('mr_compatible_cleanup_failure');
+        } catch (\Throwable $ignored) {
+            // Five bounded retries, then retain a visible manual-retry notice and all checkpoint data.
+            $attempt = max(0, $attempt);
+            update_option('mr_compatible_cleanup_failure', ['attempts' => $attempt + 1, 'stopped' => $attempt >= 5], false);
+            if ($attempt < 5 && !wp_next_scheduled('mr_compatible_cleanup', [$attempt + 1])) {
+                wp_schedule_single_event(time() + min(3600, 300 * (2 ** $attempt)), 'mr_compatible_cleanup', [$attempt + 1]);
+            }
+        }
     }
     public static function discard(): void
     {
@@ -134,6 +153,7 @@ final class CompatibleBackup
         if ($action === 'create') {
             if (PHP_INT_SIZE !== 8 || !function_exists('mb_check_encoding') || !extension_loaded('zlib')) { throw new \RuntimeException('ZIP requires 64-bit PHP, mbstring and zlib.'); }
             if ($j !== null) { throw new \RuntimeException('An existing job must be resumed, cancelled or expire first.'); }
+            delete_option('mr_compatible_cleanup_failure');
             $type = $input['type'] ?? '';
             if (!in_array($type, ['files', 'database', 'full'], true)) { throw new \RuntimeException('Invalid type.'); }
             $j = ['id' => wp_generate_uuid4(), 'owner' => get_current_user_id(), 'type' => $type, 'expires' => time() + 86400,

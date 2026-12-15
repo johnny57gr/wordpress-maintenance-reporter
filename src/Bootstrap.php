@@ -5,7 +5,7 @@ namespace JPTC\MaintenanceReporter;
 
 final class Bootstrap
 {
-    public const VERSION = '1.0.0-rc.7.2';
+    public const VERSION = '1.0.0-rc.8';
     private static bool $loaded = false;
 
     public static function register(string $file): void
@@ -42,12 +42,23 @@ final class Bootstrap
         add_action('admin_post_nopriv_mr_monthly_report', static function (): void { auth_redirect(); });
         add_action('admin_post_mr_backup_download', static function (): void { self::load(); BackupCenter::endpoint(); });
         add_action('wp_ajax_mr_compatible', static function (): void { self::load(); CompatibleBackup::endpoint(); });
-        add_action('mr_compatible_cleanup', static function (): void {
-            self::load();
-            try { CompatibleBackup::cleanup(); }
-            catch (\Throwable $ignored) {
-                // A busy/terminated backup worker must not abort unrelated WordPress cron work.
-                if (!wp_next_scheduled('mr_compatible_cleanup')) { wp_schedule_single_event(time() + 300, 'mr_compatible_cleanup'); }
+        add_action('mr_compatible_cleanup', static function ($attempt = 0): void {
+            self::load(); CompatibleBackup::cleanupCron((int) $attempt);
+        });
+        add_action('mr_recovery', static function (): void { self::load(); Maintenance::maybeRecover(true); });
+        add_action('admin_post_mr_retry_cleanup', static function (): void {
+            self::load(); Capabilities::require(Capabilities::MANAGE);
+            check_admin_referer('mr_retry_cleanup'); wp_clear_scheduled_hook('mr_compatible_cleanup'); CompatibleBackup::cleanupCron();
+            wp_safe_redirect(admin_url('admin.php?page=maintenance-reporter-backup-center')); exit;
+        });
+        add_action('admin_notices', static function (): void {
+            if (!current_user_can('manage_options')) { return; }
+            if (get_option('mr_compatible_cleanup_failure', false)) {
+                echo '<div class="notice notice-warning"><p>' . esc_html__('Maintenance Reporter: backup checkpoint cleanup is pending. Data has been retained. Review storage permissions and retry cleanup.', 'maintenance-reporter')
+                    . ' <a href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=mr_retry_cleanup'), 'mr_retry_cleanup')) . '">' . esc_html__('Retry cleanup', 'maintenance-reporter') . '</a></p></div>';
+            }
+            if (get_transient('mr_recovery_failure')) {
+                echo '<div class="notice notice-warning"><p>' . esc_html__('Maintenance Reporter: observation recovery is pending. Automatic retry is scheduled; review the installation if this notice persists.', 'maintenance-reporter') . '</p></div>';
             }
         });
         add_action('admin_post_nopriv_mr_backup_download', static function (): void { wp_die('Forbidden', '', ['response' => 403]); });
@@ -85,7 +96,7 @@ final class Bootstrap
         add_action('admin_init', static function (): void {
             if (defined('DOING_AJAX') && DOING_AJAX && ($_REQUEST['action'] ?? '') === 'mr_compatible') { return; }
             if (is_multisite() || !current_user_can('manage_options')) { return; }
-            try { self::load(); if (Lifecycle::isInitialized()) { Capture\Recorder::recover(); } } catch (\Throwable $ignored) {}
+            self::load(); Maintenance::maybeRecover();
         }, 20);
     }
 
@@ -134,6 +145,9 @@ final class Bootstrap
         Capabilities::require(Capabilities::MANAGE);
         CompatibleBackup::discard();
         Lifecycle::pause();
+        wp_clear_scheduled_hook('mr_recovery'); wp_clear_scheduled_hook('mr_compatible_cleanup');
+        delete_transient('mr_recovery_cooldown'); delete_transient('mr_recovery_failure');
+        delete_option('mr_compatible_cleanup_failure');
     }
 
     public static function admin(): void
@@ -147,18 +161,7 @@ final class Bootstrap
         if (is_multisite() || !current_user_can('manage_options')) {
             return;
         }
-        self::load();
-        try {
-            if (!Lifecycle::isInitialized()) {
-                throw new \RuntimeException('Explicit activation or matching lifecycle resume required.');
-            }
-        } catch (\Throwable $error) {
-            add_action('admin_notices', static function (): void {
-                if (!current_user_can('manage_options')) {
-                    return;
-                }
-                echo '<div class="notice notice-error"><p>Maintenance Reporter: initialization failed. Review the installation before proceeding.</p></div>';
-            });
-        }
+        // Screens and download/report endpoints perform their own fresh checks.
+        // Unrelated admin and heartbeat requests need no primary SQL session.
     }
 }

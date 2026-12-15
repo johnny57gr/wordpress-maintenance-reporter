@@ -7,6 +7,48 @@ use JPTC\MaintenanceReporter\Storage\{Primary,WpStore};
 final class Maintenance
 {
     public const WORK_NS=2000000000; // Admission between candidates; in-flight DB calls retain their own bounded deadlines.
+    public static function scheduleRecovery(int $at): void
+    {
+        $next = wp_next_scheduled('mr_recovery');
+        if ($next !== false && $next <= $at) { return; }
+        if ($next !== false) { wp_unschedule_event($next, 'mr_recovery'); }
+        if (!wp_schedule_single_event($at, 'mr_recovery') && !wp_next_scheduled('mr_recovery')) {
+            set_transient('mr_recovery_failure', 1, DAY_IN_SECONDS);
+        }
+    }
+    /** Cheap indexed admission probe; never caches permission or publication authority. */
+    public static function maybeRecover(bool $system = false): void
+    {
+        if (is_multisite() || (!$system && !current_user_can(Capabilities::MANAGE))) { return; }
+        if (!$system && get_transient('mr_recovery_cooldown')) { return; }
+        global $wpdb;
+        $key = 'mrrecover:' . substr(hash('sha256', DB_NAME . ':' . $wpdb->prefix), 0, 48);
+        if ((int) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s,0)', $key)) !== 1) { return; }
+        $previous = $wpdb->suppress_errors(true);
+        try {
+            // Re-read the shared cooldown after acquiring the nonblocking lock.
+            wp_cache_delete('_transient_mr_recovery_cooldown', 'options');
+            wp_cache_delete('notoptions', 'options');
+            if (!$system && get_transient('mr_recovery_cooldown')) { return; }
+            set_transient('mr_recovery_cooldown', 1, 60);
+            [$events] = Schema::tables();
+            $due = $wpdb->get_var("SELECT id FROM `{$events}` WHERE observation_state='collecting' AND observation_deadline<=UTC_TIMESTAMP(6) ORDER BY observation_deadline,id LIMIT 1");
+            if ($wpdb->last_error !== '') { throw new \RuntimeException('Recovery probe unavailable.'); }
+            if ($due === null) { delete_transient('mr_recovery_failure'); return; }
+            // The probe grants no authority. All existing schema/primary/permission checks remain fresh.
+            if (!Lifecycle::isInitialized()) { throw new \RuntimeException('Recovery initialization pending.'); }
+            $result = self::run($system, null, false);
+            self::scheduleRecovery(time() + 60); // Drain the next bounded page, including interrupted requests.
+            if ($result['errors']) { throw new \RuntimeException('Recovery incomplete.'); }
+            delete_transient('mr_recovery_failure');
+        } catch (\Throwable $ignored) {
+            set_transient('mr_recovery_failure', 1, DAY_IN_SECONDS);
+            self::scheduleRecovery(time() + 300);
+        } finally {
+            $wpdb->suppress_errors($previous);
+            $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $key));
+        }
+    }
     public static function cutoff(string $now,int $months): string
     {
         $d=new \DateTimeImmutable($now,new \DateTimeZone('UTC'));

@@ -8,6 +8,9 @@
 !/maintenance-reporter.php
 !/uninstall.php
 !/src/
+!/assets/
+/assets/*
+!/assets/icon.svg
 !/tools/
 /tools/*
 !/tools/restore-compatible.py

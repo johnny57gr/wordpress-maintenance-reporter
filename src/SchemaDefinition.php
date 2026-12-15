@@ -108,15 +108,19 @@ abstract class SchemaDefinition
             }
         }
         self::verify($db);[$events]=self::tables();$cursor=(int)($a->state()['checkpoint']['backfill']??0);
+        $processed=0;$deadline=hrtime(true)+2000000000;
         do{
             $rows=$db->select($events,[['id','>',$cursor]],['id'],25);
-            foreach($rows as $row){
-                $a->transaction(function(Authority $a)use($events,$row):void{
+            if($rows&&($processed>=250||hrtime(true)>=$deadline)){
+                throw new \RuntimeException('Activation backfill checkpoint saved; explicit lifecycle resume required for operation '.$a->state()['operation'].'.');
+            }
+            if($rows){$a->transaction(function(Authority $a)use($events,$rows):void{
+                foreach($rows as $row){
                     $r=$a->db->select($events,[['id','=',$row['id']]],[],1,'update')[0];$data=['dataset_uuid'=>$a->state()['dataset']];
                     if($r['kind']==='update'&&!($r['source']==='manual'&&$r['verification']==='manual_assertion')){$data+=['status'=>'unknown','verification'=>'unverified','observation_state'=>'closed','closure_reason'=>'legacy_import'];}
                     $a->db->update($events,$data,[['id','=',$row['id']]]);$a->save('backfill',['backfill'=>(int)$row['id']]);
-                });$cursor=(int)$row['id'];
-            }
+                }
+            });$cursor=(int)$rows[count($rows)-1]['id'];$processed+=count($rows);}
         }while(count($rows)===25);
     }
 }

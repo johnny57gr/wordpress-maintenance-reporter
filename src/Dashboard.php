@@ -37,7 +37,7 @@ final class Dashboard
 
     public static function render(): void
     {
-        $zone = Settings::get()['reporting_timezone'];
+        $zone = Presentation::timezone();
         $tz = new \DateTimeZone($zone);
         $now = new \DateTimeImmutable('now', $tz);
         $period = $_GET['period'] ?? 'month';
