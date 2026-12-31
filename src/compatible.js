@@ -14,6 +14,10 @@ document.addEventListener('DOMContentLoaded', () => {
     function showDiagnostic(value) {
         diagnostic = value;
         el('diagnostic').textContent = value ? value.message + ' Code: ' + value.code + ' · Stage: ' + value.stage + ' · ' + (value.recoverable ? 'Recoverable: correct the issue, then continue.' : 'Terminal: this job cannot continue. Keep local parts; clear the job before a new backup.') : 'No failure recorded.';
+        if (value && value.check) {
+            el('diagnostic').textContent += ' Path: ' + value.path + ' | Check: ' + value.check
+                + ' | Expected: ' + JSON.stringify(value.expected) + ' | Observed: ' + JSON.stringify(value.observed);
+        }
         if (value) el('diagnostic').closest('details').open = true;
     }
     function controls() {

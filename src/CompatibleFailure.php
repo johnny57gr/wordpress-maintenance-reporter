@@ -9,6 +9,14 @@ final class CompatibleFailure extends \RuntimeException
     {
         parent::__construct($diagnostic['message']);
     }
+    /** Only caller-selected relative names and metadata; never upstream error text or realpaths. */
+    public static function source(string $path, string $check, mixed $expected, mixed $observed, string $message = 'Source changed.'): self
+    {
+        if ($path !== '') { BackupFiles::safeName(rtrim($path, '/')); }
+        return new self(self::describe(new \RuntimeException($message)) + [
+            'path' => $path === '' ? './' : $path, 'check' => $check,
+            'expected' => $expected, 'observed' => $observed]);
+    }
     public static function stage(array $job): string
     {
         return match ($job['phase'] ?? '') {
@@ -20,7 +28,11 @@ final class CompatibleFailure extends \RuntimeException
     }
     public static function describe(\Throwable $error, string $stage = 'Recovery'): array
     {
-        if ($error instanceof self) { return $error->diagnostic; }
+        if ($error instanceof self) {
+            $d = $error->diagnostic;
+            if ($d['stage'] === 'Recovery') { $d['stage'] = $stage; }
+            return $d;
+        }
         if ($error instanceof \JsonException) {
             return ['code' => 'METADATA_INVALID', 'stage' => $stage, 'recoverable' => false,
                 'message' => 'Checkpoint or inventory metadata could not be decoded or encoded safely. Keep existing parts and review the installation.'];

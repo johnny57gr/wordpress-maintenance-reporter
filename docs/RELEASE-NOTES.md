@@ -1,3 +1,27 @@
+# Maintenance Reporter 1.0.0-rc.8.3 — Targeted Backup Diagnostics
+
+Compatible backup failures now retain the exact relative source path, stage,
+failed check and expected/observed metadata or SHA-256, where applicable.
+Authorized administrators can review them in **Recovery options and details**,
+including after terminal failure and checkpoint rollback. No absolute server
+paths, file contents or credentials are added to diagnostics. Public logs and
+client reports retain their existing limited information.
+
+Integrity checks, cache exclusions, security, cursors, pending receipts and ACK
+semantics are unchanged. RC8.3 explicitly retains all compatible activation
+stamps, including RC8.2 and its own. No schema migration or auto-reactivation.
+
+Targeted real file/directory/metadata and SHA-256 mutation tests and native
+RC8.2 → RC8.3 upgrade/preservation pass on PHP 8.2.36 and 8.3.30. Unrelated stress
+tests were not repeated. The original Kouseri cause remains unconfirmed.
+
+Install the attached `maintenance-reporter-1.0.0-rc.8.3.zip`; GitHub source archives
+are not installation packages. This is a pre-release for controlled testing.
+F12 Live QA, F03 Direct Streaming and F09 hosting attribution remain OPEN.
+No production intervention. STOP — READY FOR REVIEW.
+
+---
+
 # Maintenance Reporter 1.0.0-rc.8.2 — GitHub pre-release
 
 Integrates the locally approved F12 caching compatibility fix. Compatible

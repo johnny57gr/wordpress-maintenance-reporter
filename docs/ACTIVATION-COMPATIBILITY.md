@@ -1,5 +1,13 @@
 # Activation compatibility and the native upgrade release gate
 
+## RC8.3
+
+RC8.3 retains RC8.2 and every earlier explicit compatible activation stamp,
+including its own fresh RC8.3 stamp. Native active RC8.2 upgrades must preserve
+the outgoing stamp, history, settings and Client Access without reactivation.
+Only targeted Compatible source diagnostics change; schema, restore format,
+cache policy, integrity checks and ACK semantics remain unchanged.
+
 ## RC8.2
 
 RC8.2 carries the unchanged RC7 schema/protocol/settings contract and explicitly

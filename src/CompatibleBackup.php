@@ -125,7 +125,7 @@ final class CompatibleBackup
                     $r = ['path' => 'wordpress/' . $name, 'offset' => $offset, 'length' => $length, 'sha256' => str_repeat('0', 64)];
                     $size = strlen(json_encode($r, JSON_THROW_ON_ERROR)) + 1;
                     if ($plan === null && $ranges && $metadata + $size > 196608) { break; }
-                    if ($plan !== null && ($plan[count($ranges)]['path'] !== $r['path'] || $plan[count($ranges)]['offset'] !== $offset)) { throw new \RuntimeException('Source changed during retry.'); }
+                    if ($plan !== null && ($plan[count($ranges)]['path'] !== $r['path'] || $plan[count($ranges)]['offset'] !== $offset)) { throw CompatibleFailure::source($name, 'retry_range', $plan[count($ranges)], $r); }
                     $hash = hash_init('sha256');
                     foreach ($files->rangeChunks($name, $stat, $offset, $length) as $piece) { hash_update($hash, $piece); yield $piece; }
                     $r['sha256'] = hash_final($hash); $ranges[] = $r; $metadata += $size;
@@ -221,7 +221,14 @@ final class CompatibleBackup
                 $j['budget'] = max(self::MINIMUM, intdiv($j['budget'], 2)); $j['pending'] = null; $j['reduced'] = true;
             } elseif ($action === 'part' && $j['phase'] === 'transfer') {
                 [$archive, $pending] = self::prepare($j);
-                if ($j['pending'] !== null && $j['pending'] !== $pending) { throw new \RuntimeException('Source changed during retry.'); }
+                if ($j['pending'] !== null && $j['pending'] !== $pending) {
+                    foreach ($pending['ranges'] as $n => $range) {
+                        if (($j['pending']['ranges'][$n] ?? null) !== $range) {
+                            throw CompatibleFailure::source(str_starts_with($range['path'], 'wordpress/') ? substr($range['path'], 10) : $range['path'], 'retry_range', $j['pending']['ranges'][$n] ?? null, $range);
+                        }
+                    }
+                    throw CompatibleFailure::source('', 'retry_receipt', ['sha256' => $j['pending']['sha256'], 'bytes' => $j['pending']['bytes']], ['sha256' => $pending['sha256'], 'bytes' => $pending['bytes']]);
+                }
                 $j['pending'] = $pending; self::save($j);
                 return ['archive' => $archive, 'receipt' => $pending];
             } elseif ($action === 'ack' && $j['phase'] === 'transfer') {
@@ -270,7 +277,8 @@ final class CompatibleBackup
                                 $name = substr($r['path'], 10);
                                 $hash = hash_init('sha256');
                                 foreach ($files->rangeChunks($name, $identities[$name], $r['offset'], $r['length']) as $piece) { hash_update($hash, $piece); }
-                                if (hash_final($hash) !== $r['sha256']) { throw new \RuntimeException('Source changed.'); }
+                                $observed = hash_final($hash);
+                                if ($observed !== $r['sha256']) { throw CompatibleFailure::source($name, 'range_sha256', ['sha256' => $r['sha256'], 'offset' => $r['offset'], 'length' => $r['length']], ['sha256' => $observed, 'offset' => $r['offset'], 'length' => $r['length']]); }
                                 $read += $r['length']; $j['checked_bytes'] += $r['length'];
                             }
                             ++$j['verify_range'];

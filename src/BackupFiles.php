@@ -85,9 +85,11 @@ final class BackupFiles
             [$relative, $offset, $signature] = $state['queue'][0];
             if ($relative !== '') { self::safeName(rtrim($relative, '/')); }
             $path = $this->root . $relative;
-            if (is_link(rtrim($path, '/')) || str_replace('\\', '/', realpath($path) ?: '') . '/' !== $path) { throw new \RuntimeException('File path changed.'); }
+            if (is_link(rtrim($path, '/')) || str_replace('\\', '/', realpath($path) ?: '') . '/' !== $path) { throw CompatibleFailure::source($relative, 'directory_path', 'original_directory', 'missing_linked_or_relocated'); }
             $names = []; $nameBytes = 0;
-            foreach (new \FilesystemIterator($path, \FilesystemIterator::SKIP_DOTS) as $entry) {
+            try { $iterator = new \FilesystemIterator($path, \FilesystemIterator::SKIP_DOTS); }
+            catch (\UnexpectedValueException $error) { throw CompatibleFailure::source($relative, 'directory_open', 'readable_directory', 'unreadable', 'File unreadable.'); }
+            foreach ($iterator as $entry) {
                 $names[] = $entry->getFilename();
                 $nameBytes += strlen($entry->getFilename());
                 if (count($names) > 50000 || $nameBytes > 2097152) { throw new \RuntimeException('Inventory limit.'); }
@@ -95,16 +97,16 @@ final class BackupFiles
             // Count every enumerated name against the existing bounds, including omitted cache names.
             if ($this->cachePolicy) { $names = array_values(array_filter($names, fn($base) => !$this->omitCache($relative . $base, is_dir($path . $base)))); }
             sort($names, SORT_STRING); $hash = hash('sha256', json_encode($names, JSON_THROW_ON_ERROR));
-            if ($signature !== null && $signature !== $hash) { throw new \RuntimeException('Source changed.'); }
+            if ($signature !== null && $signature !== $hash) { throw CompatibleFailure::source($relative, 'directory_names_sha256', $signature, $hash); }
             while ($offset < count($names) && $limit-- > 0 && microtime(true) < $deadline) {
                 $base = $names[$offset++]; $name = $relative . $base; self::safeName($name);
                 if (strlen($name) > 4096 || preg_match('/[. ]$/D', $base) || preg_match('/^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i', $base)) { throw new \RuntimeException('Unsafe archive entry.'); }
                 if (in_array($base, self::OMIT, true)) { $state['excluded'][] = $name; continue; }
                 $full = $this->root . $name;
-                if (is_link($full) || str_replace('\\', '/', realpath($full) ?: '') !== $full) { throw new \RuntimeException('File path changed.'); }
+                if (is_link($full) || str_replace('\\', '/', realpath($full) ?: '') !== $full) { throw CompatibleFailure::source($name, 'file_path', 'original_path', 'missing_linked_or_relocated'); }
                 if (is_dir($full)) { $state['queue'][] = [$name . '/', 0, null]; }
                 else {
-                    $h = $this->open($name, $full);
+                    $h = $this->open($name, $full, true);
                     try { $state['entries'][] = [$name, self::identity(fstat($h))]; } finally { fclose($h); }
                 }
                 if (count($state['entries']) + count($state['queue']) + count($state['directories']) > 50000) { throw new \RuntimeException('Inventory limit.'); }
@@ -115,7 +117,7 @@ final class BackupFiles
         }
         if ($state['queue']) { return false; }
         if ($this->parentConfig !== null) {
-            $h = $this->open('wp-config.php', $this->parentConfig);
+            $h = $this->open('wp-config.php', $this->parentConfig, true);
             try { $state['entries'][] = ['wp-config.php', self::identity(fstat($h))]; } finally { fclose($h); }
         }
         return true;
@@ -145,31 +147,40 @@ final class BackupFiles
     public function rangeChunks(string $name, array $identity, int $offset, int $length): \Generator
     {
         $path = $name === 'wp-config.php' && $this->parentConfig !== null ? $this->parentConfig : $this->root . $name;
-        $h = $this->open($name, $path);
+        $h = $this->open($name, $path, true);
         try {
-            if ($offset < 0 || $length < 0 || $offset + $length > $identity['size'] || self::identity(fstat($h)) !== $identity || fseek($h, $offset) !== 0) { throw new \RuntimeException('Source changed.'); }
+            if ($offset < 0 || $length < 0 || $offset + $length > $identity['size']) { throw CompatibleFailure::source($name, 'range_bounds', ['size' => $identity['size']], ['offset' => $offset, 'length' => $length]); }
+            $observed = self::identity(fstat($h));
+            if ($observed !== $identity) { throw CompatibleFailure::source($name, 'file_identity_before_read', $identity, $observed); }
+            if (fseek($h, $offset) !== 0) { throw CompatibleFailure::source($name, 'range_seek', $offset, ftell($h)); }
             while ($length > 0) {
                 $piece = fread($h, min(65536, $length));
-                if ($piece === false || $piece === '') { throw new \RuntimeException('Source changed.'); }
+                if ($piece === false || $piece === '') { throw CompatibleFailure::source($name, 'range_read', ['remaining_bytes' => $length], ['read_bytes' => $piece === false ? null : strlen($piece)]); }
                 $length -= strlen($piece); yield $piece;
             }
             clearstatcache(true, $path);
-            if (self::identity(fstat($h)) !== $identity || self::identity(stat($path)) !== $identity) { throw new \RuntimeException('Source changed.'); }
+            $observed = self::identity(fstat($h));
+            if ($observed !== $identity) { throw CompatibleFailure::source($name, 'file_identity_after_read', $identity, $observed); }
+            $stat = @stat($path); $observed = $stat === false ? null : self::identity($stat);
+            if ($observed !== $identity) { throw CompatibleFailure::source($name, 'path_identity_after_read', $identity, $observed); }
         } finally { fclose($h); }
     }
     public function checkDirectory(string $relative, string $hash): void
     {
         if ($relative !== '') { self::safeName(rtrim($relative, '/')); }
         $path = $this->root . $relative;
-        if (is_link(rtrim($path, '/')) || str_replace('\\', '/', realpath($path) ?: '') . '/' !== $path) { throw new \RuntimeException('Source changed.'); }
+        if (is_link(rtrim($path, '/')) || str_replace('\\', '/', realpath($path) ?: '') . '/' !== $path) { throw CompatibleFailure::source($relative, 'directory_path', 'original_directory', 'missing_linked_or_relocated'); }
         $names = []; $nameBytes = 0;
-        foreach (new \FilesystemIterator($path, \FilesystemIterator::SKIP_DOTS) as $entry) {
+        try { $iterator = new \FilesystemIterator($path, \FilesystemIterator::SKIP_DOTS); }
+        catch (\UnexpectedValueException $error) { throw CompatibleFailure::source($relative, 'directory_open', 'readable_directory', 'unreadable', 'File unreadable.'); }
+        foreach ($iterator as $entry) {
             $names[] = $entry->getFilename(); $nameBytes += strlen($entry->getFilename());
             if (count($names) > 50000 || $nameBytes > 2097152) { throw new \RuntimeException('Inventory limit.'); }
         }
         if ($this->cachePolicy) { $names = array_values(array_filter($names, fn($base) => !$this->omitCache($relative . $base, is_dir($path . $base)))); }
         sort($names, SORT_STRING);
-        if (hash('sha256', json_encode($names, JSON_THROW_ON_ERROR)) !== $hash) { throw new \RuntimeException('Source changed.'); }
+        $observed = hash('sha256', json_encode($names, JSON_THROW_ON_ERROR));
+        if ($observed !== $hash) { throw CompatibleFailure::source($relative, 'directory_names_sha256', $hash, $observed); }
     }
     private function walk(string $directory, string $relative): \Generator
     {
@@ -190,18 +201,20 @@ final class BackupFiles
             else { throw new \RuntimeException('Special files require a separate backup.'); }
         }
     }
-    public function open(string $name, string $path)
+    public function open(string $name, string $path, bool $diagnostics = false)
     {
         self::safeName($name);
         clearstatcache(true, $path);
         $real = realpath($path);
-        if (is_link($path) || $real === false || str_replace('\\', '/', $real) !== str_replace('\\', '/', $path)) { throw new \RuntimeException('File path changed.'); }
-        $before = lstat($path); $stream = @fopen($path, 'rb');
-        if ($stream === false) { throw new \RuntimeException('File unreadable.'); }
+        if (is_link($path) || $real === false || str_replace('\\', '/', $real) !== str_replace('\\', '/', $path)) { if ($diagnostics) { throw CompatibleFailure::source($name, 'file_path', 'original_path', 'missing_linked_or_relocated'); } throw new \RuntimeException('File path changed.'); }
+        $before = $diagnostics ? @lstat($path) : lstat($path); $stream = @fopen($path, 'rb');
+        if ($stream === false) { if ($diagnostics) { throw CompatibleFailure::source($name, 'file_open', 'readable_regular_file', 'unreadable', 'File unreadable.'); } throw new \RuntimeException('File unreadable.'); }
         $after = fstat($stream);
         if (!$before || !$after || ($after['mode'] & 0170000) !== 0100000
             || $before['ino'] !== $after['ino'] || $before['dev'] !== $after['dev']) {
-            fclose($stream); throw new \RuntimeException('File changed while opening.');
+            fclose($stream);
+            if ($diagnostics) { throw CompatibleFailure::source($name, 'file_open_identity', $before ? self::identity($before) : null, $after ? self::identity($after) + ['type' => $after['mode'] & 0170000] : null); }
+            throw new \RuntimeException('File changed while opening.');
         }
         return $stream;
     }

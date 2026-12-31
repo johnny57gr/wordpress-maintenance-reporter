@@ -1,12 +1,12 @@
-# GitHub updates — RC8.2
+# GitHub updates — RC8.3
 
-Current pre-release contract: tag `v1.0.0-rc.8.2`, installation asset
-`maintenance-reporter-1.0.0-rc.8.2.zip`, permanent plugin basename
-`maintenance-reporter/maintenance-reporter.php`. RC8.1 follows the existing QA
-channel and discovers RC8.2 through the same anonymous PUC/WordPress updater.
+Current pre-release contract: tag `v1.0.0-rc.8.3`, installation asset
+`maintenance-reporter-1.0.0-rc.8.3.zip`, permanent plugin basename
+`maintenance-reporter/maintenance-reporter.php`. RC8.2 follows the existing QA
+channel and discovers RC8.3 through the same anonymous PUC/WordPress updater.
 No auto-install preference, token requirement or fallback is added.
 
-RC8.2 explicitly retains every earlier supported activation stamp and its own.
+RC8.3 explicitly retains every earlier supported activation stamp and its own.
 Native upgrade must initialize without reactivation or stamp rewriting while
 preserving history, settings and Client Access. Cache exclusions apply only to
 new Compatible jobs and are visible in their manifests. Finish/discard an active
@@ -15,7 +15,12 @@ F12 policy job before downgrading to a build without that policy.
 F03 Direct Streaming, F09 incident attribution and F12 Live QA remain open.
 This publication authorizes controlled testing, not production installation.
 The channel and security contract below remains unchanged. Older release-specific
-validation notes are historical and do not replace RC8.2 release evidence.
+validation notes are historical and do not replace RC8.3 release evidence.
+
+RC8.3 adds administrator-only relative source paths, failing checks and exact
+metadata/SHA-256 diagnostics. Private checkpoint rollback retains the diagnostic
+without advancing cursors or changing pending receipts/ACKs. Public logs and
+client reports do not contain these details. Integrity and exclusions are unchanged.
 
 ---
 
