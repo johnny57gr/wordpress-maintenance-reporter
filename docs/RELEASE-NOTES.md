@@ -1,3 +1,23 @@
+# Maintenance Reporter 1.0.0-rc.8.4 - WP Super Cache debug viewer
+
+New Compatible Files/Full jobs exclude only the exact configured WP Super Cache
+`view_{$wp_cache_debug_log}` at the default cache directory, when WP Super Cache
+is active and the configured basename is exactly 32 lowercase hex digits plus
+`.php`. The frozen exclusion is visible in job status/UI and restore manifest.
+Unknown PHP files and other viewers remain protected; existing jobs retain their
+original frozen policy. No metadata/SHA-256 check or RC8.3 diagnostic is relaxed.
+
+Targeted PHP 8.2.36/8.3.30 policy/negative and RC8.3 diagnostics checks, native
+active RC8.3 upgrades/preservation, and real Compatible Full backups with WSC
+3.1.7 viewer timestamp churn plus independent file/SQL restores gate publication.
+No unrelated regression/stress reruns or production intervention.
+
+Install `maintenance-reporter-1.0.0-rc.8.4.zip`, not a GitHub source archive.
+F12 remains OPEN until successful Live QA; F03/F09 remain OPEN.
+STOP - READY FOR REVIEW.
+
+---
+
 # Maintenance Reporter 1.0.0-rc.8.3 — Targeted Backup Diagnostics
 
 Compatible backup failures now retain the exact relative source path, stage,

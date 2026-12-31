@@ -1,0 +1,1207 @@
+{
+  "status": "RC8.4 LOCAL RELEASE GATES PASS; PUBLICATION PENDING",
+  "started_utc": "2026-12-31T13:01:58.849001+00:00",
+  "local_gates_completed_utc": "2026-12-31T13:18:02.442438+00:00",
+  "artifact": {
+    "all_pass": true,
+    "zip": "dist/rc84/maintenance-reporter-1.0.0-rc.8.4.zip",
+    "bytes": 336704,
+    "sha256": "8d610174fb7a585950f3c8f1235ad3bf9ff1b33f891041d63194dbba4a4a4043",
+    "entries": 200,
+    "changed_from_rc83": [
+      "ACTIVATION-COMPATIBILITY.md",
+      "GITHUB-UPDATES.md",
+      "maintenance-reporter.php",
+      "src/BackupFiles.php",
+      "src/Bootstrap.php",
+      "src/Lifecycle.php"
+    ],
+    "only_functional_change_five_policy_lines": true,
+    "all_other_runtime_entries_identical_to_rc83": true,
+    "integrity_diagnostics_ack_stream_sql_restore_security_unchanged": true,
+    "no_private_tests_or_fixtures_packaged": true
+  },
+  "tests": {
+    "82": {
+      "policy_negative_tests": {
+        "tests": 6,
+        "assertions": 28,
+        "failures": 0,
+        "cases": [
+          {
+            "name": "Only the configured viewer is omitted; neighboring PHP and other viewers are retained",
+            "status": "PASS"
+          },
+          {
+            "name": "Malformed and non-string configured basenames cannot add a viewer exclusion",
+            "status": "PASS"
+          },
+          {
+            "name": "Inactive WSC and custom cache location retain the viewer",
+            "status": "PASS"
+          },
+          {
+            "name": "Frozen job policy survives a configured-name change; legacy policy stays strict",
+            "status": "PASS"
+          },
+          {
+            "name": "Other cache PHP metadata change still fails with RC8.3 diagnostics",
+            "status": "PASS"
+          },
+          {
+            "name": "Other cache PHP content change still fails with RC8.3 diagnostics",
+            "status": "PASS"
+          }
+        ]
+      },
+      "retained_rc83_diagnostics": {
+        "tests": 13,
+        "assertions": 51,
+        "failures": 0,
+        "cases": [
+          {
+            "name": "Unchanged source completes with duplicate ACK idempotency and no diagnostic in restore manifest",
+            "status": "PASS"
+          },
+          {
+            "name": "Real size change reports exact identity, survives rollback and terminal reload; pending and cursors retained",
+            "status": "PASS"
+          },
+          {
+            "name": "Real deletion reports exact relative file path with terminal source failure",
+            "status": "PASS"
+          },
+          {
+            "name": "Real mtime change reports exact metadata in Verification and keeps acknowledged receipts",
+            "status": "PASS"
+          },
+          {
+            "name": "Real same-size same-metadata byte edit reports exact SHA256 and range after final rollback",
+            "status": "PASS"
+          },
+          {
+            "name": "Real directory add reports exact name-set SHA256 in Verification",
+            "status": "PASS"
+          },
+          {
+            "name": "Real directory remove reports exact name-set SHA256 in Verification",
+            "status": "PASS"
+          },
+          {
+            "name": "Real directory rename reports exact name-set SHA256 in Verification",
+            "status": "PASS"
+          },
+          {
+            "name": "Directory disappearance and inventory continuation preserve exact relative context",
+            "status": "PASS"
+          },
+          {
+            "name": "Real pending replay byte edit reports exact range hashes without replacing pending ACK receipt",
+            "status": "PASS"
+          },
+          {
+            "name": "Verification rollback preserves earlier durable directory cursor and records the later failing path",
+            "status": "PASS"
+          },
+          {
+            "name": "Real mutation during bounded reader identifies after-read metadata",
+            "status": "PASS"
+          },
+          {
+            "name": "Authorization, fixed public log fields and textContent rendering prevent diagnostic disclosure",
+            "status": "PASS"
+          }
+        ]
+      },
+      "native_rc83_upgrade_preservation": {
+        "checks": {
+          "native_active_upgrade": true,
+          "initialized_without_reactivation": true,
+          "grant_preserved": true,
+          "client_allowed": true,
+          "events_preserved": true,
+          "evidence_preserved": true,
+          "settings_preserved": true,
+          "roles_preserved": true,
+          "users_preserved": true,
+          "usermeta_preserved": true,
+          "dataset_preserved": true,
+          "upload_hash_preserved": true,
+          "installed_exact_zip": true,
+          "temporary_client_removed": true
+        },
+        "all_pass": true
+      },
+      "compatible_full_with_viewer_churn": {
+        "all_pass": true,
+        "checks": {
+          "status_exact_viewer_visible": true,
+          "viewer_not_in_inventory": true,
+          "config_and_plugin_retained": true,
+          "complete": true,
+          "manifest_policy_exact": true,
+          "full_source_reread": true,
+          "all_saved_parts_readback": true,
+          "all_source_hashes_stable": true,
+          "touch_600_each_cycle": true,
+          "restore_truthful": true
+        },
+        "files": 9827,
+        "parts": 14,
+        "touch_cycles": 23,
+        "changes": [
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798721779,
+              "ctime": 1798722379
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798722379,
+              "ctime": 1798722379
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798722379,
+              "ctime": 1798722379
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798722979,
+              "ctime": 1798722379
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798722979,
+              "ctime": 1798722379
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798723579,
+              "ctime": 1798722379
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798723579,
+              "ctime": 1798722379
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798724179,
+              "ctime": 1798722379
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798724179,
+              "ctime": 1798722379
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798724779,
+              "ctime": 1798722379
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798724779,
+              "ctime": 1798722379
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798725379,
+              "ctime": 1798722379
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798725379,
+              "ctime": 1798722379
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798725979,
+              "ctime": 1798722379
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798725979,
+              "ctime": 1798722379
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798726579,
+              "ctime": 1798722379
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798726579,
+              "ctime": 1798722379
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798727179,
+              "ctime": 1798722379
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798727179,
+              "ctime": 1798722379
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798727779,
+              "ctime": 1798722379
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798727779,
+              "ctime": 1798722379
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798728379,
+              "ctime": 1798722379
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798728379,
+              "ctime": 1798722379
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798728979,
+              "ctime": 1798722379
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798728979,
+              "ctime": 1798722379
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798729579,
+              "ctime": 1798722379
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798729579,
+              "ctime": 1798722379
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798730179,
+              "ctime": 1798722379
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798730179,
+              "ctime": 1798722379
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798730779,
+              "ctime": 1798722379
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798730779,
+              "ctime": 1798722379
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798731379,
+              "ctime": 1798722379
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798731379,
+              "ctime": 1798722379
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798731979,
+              "ctime": 1798722379
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798731979,
+              "ctime": 1798722379
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798732579,
+              "ctime": 1798722379
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798732579,
+              "ctime": 1798722379
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798733179,
+              "ctime": 1798722379
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798733179,
+              "ctime": 1798722379
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798733779,
+              "ctime": 1798722379
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798733779,
+              "ctime": 1798722379
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798734379,
+              "ctime": 1798722379
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798734379,
+              "ctime": 1798722379
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798734979,
+              "ctime": 1798722379
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798734979,
+              "ctime": 1798722379
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 562949954017091,
+              "size": 0,
+              "mtime": 1798735579,
+              "ctime": 1798722379
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          }
+        ],
+        "seconds": 423.6879999999983,
+        "php": "82",
+        "wsc_version": "3.1.7"
+      },
+      "independent_file_sql_restore": {
+        "all_pass": true,
+        "files_sha256_exact": 9827,
+        "independent_readback": true,
+        "sql_tables": 57,
+        "sql_rows": 1131,
+        "boot": {
+          "wordpress_boot": true,
+          "plugin_initialized": true,
+          "version": "1.0.0-rc.8.4",
+          "tables": 57
+        },
+        "total_seconds": 673.375
+      },
+      "cleanup": {
+        "fixture_removed": true,
+        "configuration_restored": true
+      }
+    },
+    "83": {
+      "policy_negative_tests": {
+        "tests": 6,
+        "assertions": 28,
+        "failures": 0,
+        "cases": [
+          {
+            "name": "Only the configured viewer is omitted; neighboring PHP and other viewers are retained",
+            "status": "PASS"
+          },
+          {
+            "name": "Malformed and non-string configured basenames cannot add a viewer exclusion",
+            "status": "PASS"
+          },
+          {
+            "name": "Inactive WSC and custom cache location retain the viewer",
+            "status": "PASS"
+          },
+          {
+            "name": "Frozen job policy survives a configured-name change; legacy policy stays strict",
+            "status": "PASS"
+          },
+          {
+            "name": "Other cache PHP metadata change still fails with RC8.3 diagnostics",
+            "status": "PASS"
+          },
+          {
+            "name": "Other cache PHP content change still fails with RC8.3 diagnostics",
+            "status": "PASS"
+          }
+        ]
+      },
+      "retained_rc83_diagnostics": {
+        "tests": 13,
+        "assertions": 51,
+        "failures": 0,
+        "cases": [
+          {
+            "name": "Unchanged source completes with duplicate ACK idempotency and no diagnostic in restore manifest",
+            "status": "PASS"
+          },
+          {
+            "name": "Real size change reports exact identity, survives rollback and terminal reload; pending and cursors retained",
+            "status": "PASS"
+          },
+          {
+            "name": "Real deletion reports exact relative file path with terminal source failure",
+            "status": "PASS"
+          },
+          {
+            "name": "Real mtime change reports exact metadata in Verification and keeps acknowledged receipts",
+            "status": "PASS"
+          },
+          {
+            "name": "Real same-size same-metadata byte edit reports exact SHA256 and range after final rollback",
+            "status": "PASS"
+          },
+          {
+            "name": "Real directory add reports exact name-set SHA256 in Verification",
+            "status": "PASS"
+          },
+          {
+            "name": "Real directory remove reports exact name-set SHA256 in Verification",
+            "status": "PASS"
+          },
+          {
+            "name": "Real directory rename reports exact name-set SHA256 in Verification",
+            "status": "PASS"
+          },
+          {
+            "name": "Directory disappearance and inventory continuation preserve exact relative context",
+            "status": "PASS"
+          },
+          {
+            "name": "Real pending replay byte edit reports exact range hashes without replacing pending ACK receipt",
+            "status": "PASS"
+          },
+          {
+            "name": "Verification rollback preserves earlier durable directory cursor and records the later failing path",
+            "status": "PASS"
+          },
+          {
+            "name": "Real mutation during bounded reader identifies after-read metadata",
+            "status": "PASS"
+          },
+          {
+            "name": "Authorization, fixed public log fields and textContent rendering prevent diagnostic disclosure",
+            "status": "PASS"
+          }
+        ]
+      },
+      "native_rc83_upgrade_preservation": {
+        "checks": {
+          "native_active_upgrade": true,
+          "initialized_without_reactivation": true,
+          "grant_preserved": true,
+          "client_allowed": true,
+          "events_preserved": true,
+          "evidence_preserved": true,
+          "settings_preserved": true,
+          "roles_preserved": true,
+          "users_preserved": true,
+          "usermeta_preserved": true,
+          "dataset_preserved": true,
+          "upload_hash_preserved": true,
+          "installed_exact_zip": true,
+          "temporary_client_removed": true
+        },
+        "all_pass": true
+      },
+      "compatible_full_with_viewer_churn": {
+        "all_pass": true,
+        "checks": {
+          "status_exact_viewer_visible": true,
+          "viewer_not_in_inventory": true,
+          "config_and_plugin_retained": true,
+          "complete": true,
+          "manifest_policy_exact": true,
+          "full_source_reread": true,
+          "all_saved_parts_readback": true,
+          "all_source_hashes_stable": true,
+          "touch_600_each_cycle": true,
+          "restore_truthful": true
+        },
+        "files": 9828,
+        "parts": 14,
+        "touch_cycles": 22,
+        "changes": [
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798721790,
+              "ctime": 1798722390
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798722390,
+              "ctime": 1798722390
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798722390,
+              "ctime": 1798722390
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798722990,
+              "ctime": 1798722390
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798722990,
+              "ctime": 1798722390
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798723590,
+              "ctime": 1798722390
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798723590,
+              "ctime": 1798722390
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798724190,
+              "ctime": 1798722390
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798724190,
+              "ctime": 1798722390
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798724790,
+              "ctime": 1798722390
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798724790,
+              "ctime": 1798722390
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798725390,
+              "ctime": 1798722390
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798725390,
+              "ctime": 1798722390
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798725990,
+              "ctime": 1798722390
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798725990,
+              "ctime": 1798722390
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798726590,
+              "ctime": 1798722390
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798726590,
+              "ctime": 1798722390
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798727190,
+              "ctime": 1798722390
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798727190,
+              "ctime": 1798722390
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798727790,
+              "ctime": 1798722390
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798727790,
+              "ctime": 1798722390
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798728390,
+              "ctime": 1798722390
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798728390,
+              "ctime": 1798722390
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798728990,
+              "ctime": 1798722390
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798728990,
+              "ctime": 1798722390
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798729590,
+              "ctime": 1798722390
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798729590,
+              "ctime": 1798722390
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798730190,
+              "ctime": 1798722390
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798730190,
+              "ctime": 1798722390
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798730790,
+              "ctime": 1798722390
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798730790,
+              "ctime": 1798722390
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798731390,
+              "ctime": 1798722390
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798731390,
+              "ctime": 1798722390
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798731990,
+              "ctime": 1798722390
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798731990,
+              "ctime": 1798722390
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798732590,
+              "ctime": 1798722390
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798732590,
+              "ctime": 1798722390
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798733190,
+              "ctime": 1798722390
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798733190,
+              "ctime": 1798722390
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798733790,
+              "ctime": 1798722390
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798733790,
+              "ctime": 1798722390
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798734390,
+              "ctime": 1798722390
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          },
+          {
+            "before": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798734390,
+              "ctime": 1798722390
+            },
+            "after": {
+              "dev": 1314597437,
+              "ino": 1407374884154749,
+              "size": 0,
+              "mtime": 1798734990,
+              "ctime": 1798722390
+            },
+            "exact_600": true,
+            "unchanged_size_inode_device": true
+          }
+        ],
+        "seconds": 432.0,
+        "php": "83",
+        "wsc_version": "3.1.7"
+      },
+      "independent_file_sql_restore": {
+        "all_pass": true,
+        "files_sha256_exact": 9828,
+        "independent_readback": true,
+        "sql_tables": 57,
+        "sql_rows": 1088,
+        "boot": {
+          "wordpress_boot": true,
+          "plugin_initialized": true,
+          "version": "1.0.0-rc.8.4",
+          "tables": 57
+        },
+        "total_seconds": 663.4220000000023
+      },
+      "cleanup": {
+        "fixture_removed": true,
+        "configuration_restored": true
+      }
+    }
+  },
+  "ui": {
+    "results": [
+      {
+        "php": "82",
+        "checks": 2,
+        "all_pass": true
+      },
+      {
+        "php": "83",
+        "checks": 2,
+        "all_pass": true
+      }
+    ],
+    "all_pass": true,
+    "method": "Unchanged complete compatible.js rendered actual new-job HTTP status in minimal DOM. No visual browser claim."
+  },
+  "lint": [
+    {
+      "php": "82",
+      "all_pass": true,
+      "files": [
+        "maintenance-reporter.php",
+        "src/Bootstrap.php",
+        "src/Lifecycle.php",
+        "src/BackupFiles.php",
+        "tests/observation/wsc-debug-viewer.php"
+      ]
+    },
+    {
+      "php": "83",
+      "all_pass": true,
+      "files": [
+        "maintenance-reporter.php",
+        "src/Bootstrap.php",
+        "src/Lifecycle.php",
+        "src/BackupFiles.php",
+        "tests/observation/wsc-debug-viewer.php"
+      ]
+    }
+  ],
+  "cause": {
+    "owner_live_failure": "wp-content/cache/view_aa30fb3780e089a47c5640dbe34ea37a.php; SOURCE_CHANGED/Verification/file_identity_before_read; zero size and unchanged inode/device; mtime/ctime changed by 600s",
+    "real_kouseri_restore": "Existing independently verified Files restore; WSC 3.1.7 wp-cache-config.php configured the identical debug-log hash and cache_time_interval=600. wp-cache-phase2.php:3333 touches the exact viewer during GC; wpsc_create_debug_log() generates it. No live process trace collected.",
+    "local_reproduction": "WSC 3.1.7 active in existing isolated F12 sites; real zero-byte exact configured viewer touched with +600s mtime during transfer and final checking. Windows local timestamps; not Linux ctime/hosting certification."
+  },
+  "implementation": "Only five lines in BackupFiles::compatibleCachePolicy: active WSC/default-directory existing guards; strict 32 lowercase hex + .php basename; exact file rule frozen on new job creation. Existing UI/status/manifest consume the frozen policy unchanged. No wildcard or metadata/SHA-256 relaxation; original RC8.3 diagnostics unchanged.",
+  "attempts": [
+    {
+      "result": "FAIL before fixture creation",
+      "detail": "Initial private fixture helper reused $key, overwritten by WordPress loading. Scope guard refused; changed helper variable to $rc84Key. No product workaround."
+    },
+    {
+      "result": "Restricted Git index write denied; standard escalation succeeded",
+      "detail": "No approval bypass."
+    },
+    {
+      "result": "Restricted Git credential lookup unavailable; standard escalation succeeded",
+      "detail": "Existing authenticated GitHub connection; no bypass."
+    }
+  ],
+  "scope_and_limits": [
+    "No production intervention or affected-host requests. Existing isolated F12 PHP 8.2.36/8.3.30 sites only.",
+    "No unrelated regression/stress reruns or new infrastructure.",
+    "DOM execution of complete unchanged JS with actual HTTP job status; no visual browser QA claim.",
+    "Automatic unverified backup operation records retained; new fixtures/private checkpoints cleaned.",
+    "F12 remains OPEN until successful Live QA; F03 and F09 remain OPEN."
+  ]
+}

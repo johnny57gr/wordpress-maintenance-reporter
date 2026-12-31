@@ -1,5 +1,13 @@
 # Activation compatibility and the native upgrade release gate
 
+## RC8.4
+
+RC8.4 retains all previous stamps and its own explicit fresh activation stamp.
+Native active RC8.3 upgrades preserve initialization/history/settings/Client Access
+without reactivation. Only new Compatible jobs exclude the exact configured
+WP Super Cache debug-log viewer at its default cache location. Existing frozen
+policies, diagnostics, metadata/SHA-256 verification and restore format are retained.
+
 ## RC8.3
 
 RC8.3 retains RC8.2 and every earlier explicit compatible activation stamp,

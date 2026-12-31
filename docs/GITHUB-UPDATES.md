@@ -1,3 +1,15 @@
+# GitHub updates - RC8.4
+
+Current pre-release: `v1.0.0-rc.8.4`, asset `maintenance-reporter-1.0.0-rc.8.4.zip`.
+RC8.3 discovers it through the existing anonymous PUC/WordPress channel. Native
+active updates preserve initialization, history, settings and Client Access.
+New Compatible jobs exclude only the configured WP Super Cache debug-log viewer,
+with active-plugin/default-directory and strict basename checks. Frozen exclusions
+remain visible in status/UI and manifest. RC8.3 diagnostics and integrity checks
+remain unchanged. F12 Live QA, F03 and F09 remain OPEN.
+
+---
+
 # GitHub updates — RC8.3
 
 Current pre-release contract: tag `v1.0.0-rc.8.3`, installation asset
