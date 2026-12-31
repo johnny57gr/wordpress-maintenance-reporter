@@ -1,6 +1,6 @@
 {
   "version": "1.0.0-rc.8.5",
-  "status": "ALL LOCAL GATES PASS; PUBLICATION AUTHORIZED AND PENDING",
+  "status": "RC8.5 PUBLISHED AS GITHUB PRE-RELEASE - STOP READY FOR REVIEW",
   "started_utc": "2026-12-31T13:38:48+00:00",
   "local_gates_completed_utc": "2026-12-31T14:08:12.546167+00:00",
   "elapsed_minutes_to_local_gates": 29.41,
@@ -254,7 +254,21 @@
         "original_files_rehashed": 9827
       },
       "cache_frontend_requests": 12,
-      "cache_markers": 12
+      "cache_markers": 12,
+      "actual_installed_rc84_public_updater": {
+        "all_pass": true,
+        "installed_rc84_puc_discovers_rc85": true,
+        "anonymous_wordpress_http": true,
+        "native_exact_asset_offer": true,
+        "rc85_restored_and_initialized": true
+      },
+      "final_state_clean": {
+        "initialized": true,
+        "checkpoint_absent": true,
+        "private_directory_absent": true
+      },
+      "final_installed_exact_zip": true,
+      "manual_source_fixtures_absent": true
     },
     "83": {
       "php": "8.3.30",
@@ -462,7 +476,21 @@
         "original_files_rehashed": 9828
       },
       "cache_frontend_requests": 12,
-      "cache_markers": 12
+      "cache_markers": 12,
+      "actual_installed_rc84_public_updater": {
+        "all_pass": true,
+        "installed_rc84_puc_discovers_rc85": true,
+        "anonymous_wordpress_http": true,
+        "native_exact_asset_offer": true,
+        "rc85_restored_and_initialized": true
+      },
+      "final_state_clean": {
+        "initialized": true,
+        "checkpoint_absent": true,
+        "private_directory_absent": true
+      },
+      "final_installed_exact_zip": true,
+      "manual_source_fixtures_absent": true
     }
   },
   "ui": {
@@ -505,6 +533,11 @@
       "outcome": "Sandbox authentication preflight failed; approved retry passed",
       "scope": "Read-only GitHub credential/repository/tag preflight",
       "note": "No credential output, alternate authentication or approval bypass."
+    },
+    {
+      "outcome": "Sandbox Git commit write denied; approved retry passed",
+      "scope": "Git index.lock creation for authorized source commit",
+      "note": "No lock removal, permission bypass or discarded work."
     }
   ],
   "limits": [
@@ -520,9 +553,27 @@
     "F09 hosting attribution"
   ],
   "publication": {
-    "state": "PENDING",
-    "planned_release_url": "https://github.com/johnny57gr/wordpress-maintenance-reporter/releases/tag/v1.0.0-rc.8.5"
+    "all_pass": true,
+    "release_url": "https://github.com/johnny57gr/wordpress-maintenance-reporter/releases/tag/v1.0.0-rc.8.5",
+    "zip_url": "https://github.com/johnny57gr/wordpress-maintenance-reporter/releases/download/v1.0.0-rc.8.5/maintenance-reporter-1.0.0-rc.8.5.zip",
+    "sha256": "9b6731e1fd3ec4a26563fff30684425ce0912caa7babdac874f578395abc3a52",
+    "bytes": 340345,
+    "anonymous_http_status": 200,
+    "public_exact_bytes": true,
+    "tag_main_commit": "de0941b2fc3907f531a331a431882e187ee90f9a",
+    "prerelease": true,
+    "draft": false
   },
   "private_evidence": ".cache/rc85/ (no credentials or private checkpoints are published)",
-  "stop": "STOP - READY FOR REVIEW after authorized publication/verification only; no next stage."
+  "stop": "STOP - READY FOR REVIEW after authorized publication/verification only; no next stage.",
+  "committed_zip_reproducibility": {
+    "all_pass": true,
+    "commit": "de0941b2fc3907f531a331a431882e187ee90f9a",
+    "all_200_entries_match_committed_sources": true,
+    "deterministic_zip_exact": true,
+    "sha256": "9b6731e1fd3ec4a26563fff30684425ce0912caa7babdac874f578395abc3a52"
+  },
+  "completed_utc": "2026-12-31T14:12:39.171056+00:00",
+  "elapsed_minutes": 33.85,
+  "timing_scope": "Initial UTC clock sample through final publication verification/evidence assembly, including tool, filesystem, approval and network waits. Final evidence-only Git commit/push follows; report also samples the final clock."
 }
