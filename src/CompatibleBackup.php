@@ -76,6 +76,7 @@ final class CompatibleBackup
             // A completed server job may still need its local manifest saved after a browser interruption.
             'can_continue' => $j['phase'] !== 'failed',
             'can_reduce' => $j['phase'] === 'transfer' && ($j['type'] === 'files' || $j['sql_done']) && $j['budget'] > self::MINIMUM,
+            'cache_exclusions' => $j['inventory']['cache_policy'] ?? [],
             'metadata_bytes' => strlen(CompatibleMetadata::encode($j)), 'metadata_limit' => CompatibleState::LIMIT];
     }
     public static function manifest(array $j): array
@@ -84,6 +85,7 @@ final class CompatibleBackup
         return ['format' => 'mr-compatible-1', 'job' => $j['id'], 'type' => $j['type'], 'complete' => true,
             'restore_verified' => false, 'files' => array_map(static fn($e) => ['path' => 'wordpress/' . $e[0], 'size' => $e[1]['size']], $j['inventory']['entries'] ?? []),
             'parts' => $j['parts'], 'excluded_directories' => $j['inventory']['excluded'] ?? [],
+            'cache_exclusions' => $j['inventory']['cache_policy'] ?? [],
             'checkpoint_storage' => 'Private metadata outside the web root; at most 12 MiB including atomic replacement. No archive/SQL spool.',
             'consistency' => 'One-request InnoDB SQL snapshot; at most 256 MiB SQL and 64 MiB compressed SQL response. Live files are not an atomic snapshot. Pause writes/updates.'];
     }
@@ -175,7 +177,8 @@ final class CompatibleBackup
             $type = $input['type'] ?? '';
             if (!in_array($type, ['files', 'database', 'full'], true)) { throw new \RuntimeException('Invalid type.'); }
             $j = ['id' => wp_generate_uuid4(), 'owner' => get_current_user_id(), 'type' => $type, 'expires' => time() + 86400,
-                'phase' => $type === 'database' ? 'transfer' : 'inventory', 'budget' => self::INITIAL, 'inventory' => [],
+                'phase' => $type === 'database' ? 'transfer' : 'inventory', 'budget' => self::INITIAL,
+                'inventory' => $type === 'database' ? [] : ['cache_policy' => (new BackupFiles())->compatibleCachePolicy()],
                 'parts' => [], 'pending' => null, 'index' => 0, 'offset' => 0, 'saved' => 0, 'sql_done' => false, 'check' => 0, 'reduced' => false,
                 'verify_part' => 0, 'verify_range' => 0, 'checked_bytes' => 0];
             BackupCenter::record($j['id'], $type, 'Compatible Mode started; client save and restore unverified');
@@ -205,7 +208,7 @@ final class CompatibleBackup
         unset($j['diagnostic'], $j['error']);
         try {
             if ($action === 'inventory' && $j['phase'] === 'inventory') {
-                if ((new BackupFiles())->inventory($j['inventory'])) {
+                if ((new BackupFiles($j['inventory']['cache_policy'] ?? []))->inventory($j['inventory'])) {
                     // Minimum one descriptor per file. Refuse an impossible job before SQL/ZIP transfer.
                     // Actual split ranges/receipts may need more; the same hard save limit still applies.
                     $minimum = CompatibleMetadata::minimumBytes($j);
@@ -245,7 +248,7 @@ final class CompatibleBackup
                 }
                 if ($j['index'] === count($j['inventory']['entries'] ?? []) && ($j['type'] === 'files' || $j['sql_done'])) { $j['phase'] = 'checking'; }
             } elseif ($action === 'check' && $j['phase'] === 'checking') {
-                $files = $j['type'] === 'database' ? null : new BackupFiles();
+                $files = $j['type'] === 'database' ? null : new BackupFiles($j['inventory']['cache_policy'] ?? []);
                 $entries = $j['inventory']['entries'] ?? []; $dirs = $j['inventory']['directories'] ?? [];
                 // Every streamed range already checks its file identity before and after reading.
                 // Avoid a redundant extra open/stat pass over every file. A separate cursor also

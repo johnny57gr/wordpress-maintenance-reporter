@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     function render(job) {
         currentJob = job;
+        el('cache').textContent = 'Cache exclusions for this job: ' + ((job.cache_exclusions || []).map(rule => rule.path + ' (' + rule.kind + ')').join(', ') || 'none') + '.';
         showDiagnostic(job.diagnostic);
         el('resume').textContent = job.phase === 'complete' ? 'Finish backup' : 'Continue backup';
         const mb = bytes => (bytes / 1048576).toFixed(1) + ' MiB';

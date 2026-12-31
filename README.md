@@ -3,13 +3,14 @@
 Maintenance history, private monthly reports and browser-delivered backups for
 WordPress administrators.
 
-**Version: 1.0.0-rc.8 — QA pre-release.**
-F03 and F08 remain open pending final verification on real hosting. The cause of
-the reported F09 production incident / HTTP 503 remains unconfirmed. RC8 is not
-Stable 1.0 or a general shared-hosting compatibility guarantee.
+**Version: 1.0.0-rc.8.2 — QA pre-release.**
+F12 caching compatibility passed local QA. F03 Direct Streaming, F09 hosting
+incident attribution and F12 affected-host Live QA remain open. No production
+installation or general hosting compatibility certification is included.
 
-Download the reviewed [RC8 installation ZIP](https://github.com/johnny57gr/wordpress-maintenance-reporter/releases/download/v1.0.0-rc.8/maintenance-reporter-1.0.0-rc.8.zip).
-See [RC8 release notes](docs/RELEASE-NOTES.md) for UI, resource and button fixes.
+Download the reviewed [RC8.2 installation ZIP](https://github.com/johnny57gr/wordpress-maintenance-reporter/releases/download/v1.0.0-rc.8.2/maintenance-reporter-1.0.0-rc.8.2.zip).
+See [RC8.2 release notes](docs/RELEASE-NOTES.md) and the
+[cache exclusion/restore rules](docs/PUBLIC-RESTORE.md).
 
 ## Features
 

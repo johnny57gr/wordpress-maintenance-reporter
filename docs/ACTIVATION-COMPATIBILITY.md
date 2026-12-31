@@ -1,5 +1,15 @@
 # Activation compatibility and the native upgrade release gate
 
+## RC8.2
+
+RC8.2 carries the unchanged RC7 schema/protocol/settings contract and explicitly
+retains RC7, RC7.1, RC7.2, RC8 and RC8.1 activation stamps, plus its own RC8.2
+fresh-activation stamp. Native replacement must retain the outgoing activation
+stamp and all history/settings/Client Access rights without reactivation.
+F12 changes only recognized disposable cache inclusion policy in new Compatible
+jobs; older inventories remain strict. Finish or discard F12 policy jobs before
+returning to an older build. Completed restore format is unchanged.
+
 ## Compatibility rule
 
 `maintenance_reporter_version` records the release that last completed explicit

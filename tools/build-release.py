@@ -1,7 +1,7 @@
-"""Build the RC8.1 plugin ZIP from explicit runtime sources; never overwrite output.
+"""Build the RC8.2 plugin ZIP from explicit runtime sources; never overwrite output.
 
 Run from a Git checkout with Python 3.10+:
-    python tools/build-release.py --output dist/maintenance-reporter-1.0.0-rc.8.1.zip
+    python tools/build-release.py --output dist/maintenance-reporter-1.0.0-rc.8.2.zip
 No network, build framework, site access or functional changes are involved.
 """
 from pathlib import Path
@@ -31,8 +31,8 @@ def build(output):
     main = (root / 'maintenance-reporter.php').read_text(encoding='utf-8')
     version = re.search(r'^ \* Version: (.+)$', main, re.M).group(1).strip()
     check(root)  # Reject a version bump that loses the outgoing fresh activation stamp.
-    if version != '1.0.0-rc.8.1':
-        raise ValueError('This packaging recipe targets RC8.1 only.')
+    if version != '1.0.0-rc.8.2':
+        raise ValueError('This packaging recipe targets RC8.2 only.')
     entries = {}
     for name in runtime + ['LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md']:
         path = root / name
@@ -45,7 +45,7 @@ def build(output):
                 'src/AdminHistory.php', 'src/AdminPages.php', 'src/BackupCenter.php',
                 'src/Dashboard.php', 'src/GitHubUpdates.php', 'src/Presentation.php',
                 'src/Reports.php', 'src/Maintenance.php', 'src/Capture/Recorder.php',
-                'src/SchemaDefinition.php', 'src/CompatibleBackup.php', 'src/CompatibleState.php', 'src/compatible.js',
+                'src/SchemaDefinition.php', 'src/BackupFiles.php', 'src/CompatibleBackup.php', 'src/CompatibleState.php', 'src/compatible.js',
                 'src/admin.css', 'src/report.css') and data != subprocess.check_output(
                 ['git', '-C', str(root), 'show', 'HEAD:' + name]):
             raise ValueError('Uncommitted runtime change: ' + name)

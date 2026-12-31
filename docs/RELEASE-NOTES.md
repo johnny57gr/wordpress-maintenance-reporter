@@ -1,3 +1,46 @@
+# Maintenance Reporter 1.0.0-rc.8.2 — GitHub pre-release
+
+Integrates the locally approved F12 caching compatibility fix. Compatible
+Files/Full backups can retain active WP Super Cache page caching and LiteSpeed
+CSS/JS optimization while recognized disposable files are purged/regenerated.
+
+- Freeze narrow, default-location cache rules per new job; use them consistently
+  for inventory and directory verification. All names still count against the
+  existing directory enumeration bounds.
+- Show exact cache rules in job status/UI and `cache_exclusions` in the completed
+  manifest. Keep configuration, root `.htaccess`, plugins/themes, uploads and
+  unknown paths under the existing integrity checks. No plugin is disabled and
+  backup code never purges caches. See the included offline restore guide for
+  the exact rules and cache rebuild after restoration.
+- Preserve full SHA-256, authorization, ACK/resume, SQL snapshots, checkpoint
+  limits and offline restore validation. Legacy inventories remain strict.
+- Explicitly carry RC8.1 and all previously supported activation stamps, plus
+  RC8.2's own stamp. No schema migration, automatic reactivation or role changes.
+
+Use the attached `maintenance-reporter-1.0.0-rc.8.2.zip`; GitHub source archives
+are not the installation package. The slug remains `maintenance-reporter/`.
+Requires WordPress 7.1+ and 64-bit PHP 8.2+.
+
+Local F12 evidence: nine real Files/Full backup/restores, up to 9,827 files and
+14 parts; complete file SHA-256, SQL row verification, WordPress boot and native
+cache-asset rebuild passed on PHP 8.2.36/8.3.30. The F12 80 tests/1,476 assertions
+were a different selection from the previous 89/1,605: both shared 53/1,374;
+F12 added 27/102 codec/caching/recovery tests instead of 36/231 adapter/loading/
+UI/initialization/resource tests. No old test cases or required protections were
+removed. Relevant initialization/native-upgrade gates are checked for RC8.2;
+unrelated stress evidence is reused, not relabeled as rerun.
+
+**Known limits:** F03 affected-host Direct Streaming, F09 hosting attribution and
+F12 Kouseri Live QA remain open. The exact historical Kouseri changed file is
+unknown. LiteSpeed server-side page-cache engine, Linux/FPM and custom cache-path
+certification are not covered by local Apache/Laragon CSS/JS checks. Backups and
+SQL/files are not an atomic whole-site snapshot. No production installation or
+Stable 1.0 is included. Finish/discard an active F12 job before downgrading.
+
+SHA-256: `99c534f229a99909d1b6c30d39dba9f04db8b0e8ed34fb81c6197c523a64f31f`
+
+---
+
 # Maintenance Reporter 1.0.0-rc.8.1 — GitHub pre-release
 
 QA pre-release for controlled testing. This is not Stable 1.0 or a general hosting compatibility certification.

@@ -39,3 +39,31 @@ incomplete SQL/Full backup is a failure, even when some files were downloaded.
 Live files and database do not form one atomic snapshot. Pause writes/updates
 separately when consistency requires it; the plugin never enables maintenance
 mode automatically.
+
+Compatible backups created with the F12 caching fix record `cache_exclusions`
+in the manifest. These are deliberately omitted, regenerable artifacts, not
+verified or restored files. For an active WP Super Cache using its default
+content `cache/` location and `wp-cache-` prefix, the rules cover `supercache/`,
+`meta/`, `blogs/`, the cache directory's own `.htaccess` and `index.html`, and
+the `wpsc-files` rule below. For active LiteSpeed Cache using the default
+content `litespeed/` location, only `css/` and `js/` trees are omitted.
+
+`wpsc-files` matches only immediate children of the recorded cache path with
+this case-sensitive basename expression:
+
+```text
+^(?:wp-cache-[a-f0-9]{32}\.php|[0-9]+[a-f0-9]{13}\.[0-9]{8}\.tmp|wp_cache_mutex\.lock)$
+```
+
+Other cache files/locations, original uploads, plugins, themes, `wp-config.php`,
+the site's main `.htaccess`, `advanced-cache.php` and `wp-cache-config.php`
+remain included. Unknown changing files still cause a refusal. Custom cache
+locations/prefixes and other LiteSpeed generated trees are not automatically
+excluded. Older in-progress jobs retain their original inventory policy.
+
+Before exposing a restored site to visitors, adapt absolute cache configuration
+paths to the restored installation and purge/rebuild its caches using the cache
+plugin. Cached pages or SQL references may otherwise point to omitted generated
+assets. The backup process never disables cache plugins or purges a live cache.
+Direct Streaming retains its existing inclusion policy. The manifest's
+`restore_verified` flag remains false; an actual restore is assessed separately.
