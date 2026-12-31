@@ -1,5 +1,5 @@
 {
-  "status": "RC8.4 LOCAL RELEASE GATES PASS; PUBLICATION PENDING",
+  "status": "RC8.4 PUBLISHED AS GITHUB PRE-RELEASE - STOP READY FOR REVIEW",
   "started_utc": "2026-12-31T13:01:58.849001+00:00",
   "local_gates_completed_utc": "2026-12-31T13:18:02.442438+00:00",
   "artifact": {
@@ -586,6 +586,13 @@
       "cleanup": {
         "fixture_removed": true,
         "configuration_restored": true
+      },
+      "actual_installed_rc83_public_updater": {
+        "all_pass": true,
+        "installed_rc83_puc_discovers_rc84": true,
+        "anonymous_wordpress_http": true,
+        "native_exact_asset_offer": true,
+        "rc84_restored_and_initialized": true
       }
     },
     "83": {
@@ -1134,6 +1141,13 @@
       "cleanup": {
         "fixture_removed": true,
         "configuration_restored": true
+      },
+      "actual_installed_rc83_public_updater": {
+        "all_pass": true,
+        "installed_rc83_puc_discovers_rc84": true,
+        "anonymous_wordpress_http": true,
+        "native_exact_asset_offer": true,
+        "rc84_restored_and_initialized": true
       }
     }
   },
@@ -1203,5 +1217,21 @@
     "DOM execution of complete unchanged JS with actual HTTP job status; no visual browser QA claim.",
     "Automatic unverified backup operation records retained; new fixtures/private checkpoints cleaned.",
     "F12 remains OPEN until successful Live QA; F03 and F09 remain OPEN."
-  ]
+  ],
+  "publication": {
+    "all_pass": true,
+    "release_url": "https://github.com/johnny57gr/wordpress-maintenance-reporter/releases/tag/v1.0.0-rc.8.4",
+    "zip_url": "https://github.com/johnny57gr/wordpress-maintenance-reporter/releases/download/v1.0.0-rc.8.4/maintenance-reporter-1.0.0-rc.8.4.zip",
+    "sha256": "8d610174fb7a585950f3c8f1235ad3bf9ff1b33f891041d63194dbba4a4a4043",
+    "bytes": 336704,
+    "anonymous_http_status": 200,
+    "public_exact_bytes": true,
+    "tag_main_commit": "769d8940f24b31a3579eeb7fb61111943ec60cf4",
+    "prerelease": true,
+    "draft": false
+  },
+  "committed_zip_reproducible": true,
+  "completed_utc": "2026-12-31T13:23:16.876200+00:00",
+  "elapsed_minutes": 21.3,
+  "timing_scope": "From initial explicit local clock sample through final publication verification/evidence assembly, including tool, filesystem and approval/network waits. Final evidence Git commit/push follows."
 }
