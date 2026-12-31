@@ -131,6 +131,13 @@ final class BackupFiles
     {
         return array_intersect_key($stat, array_flip(['size', 'mtime', 'ctime', 'ino', 'dev']));
     }
+    /** Bind only when collection begins; inventory metadata is an estimate, not a snapshot. */
+    public function captureIdentity(string $name): array
+    {
+        $path = $name === 'wp-config.php' && $this->parentConfig !== null ? $this->parentConfig : $this->root . $name;
+        $h = $this->open($name, $path, true);
+        try { return self::identity(fstat($h)); } finally { fclose($h); }
+    }
     public function range(string $name, array $identity, int $offset, int $length): string
     {
         $path = $name === 'wp-config.php' && $this->parentConfig !== null ? $this->parentConfig : $this->root . $name;

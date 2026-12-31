@@ -33,7 +33,9 @@ document.addEventListener('DOMContentLoaded', () => {
         el('resume').textContent = job.phase === 'complete' ? 'Finish backup' : 'Continue backup';
         const mb = bytes => (bytes / 1048576).toFixed(1) + ' MiB';
         status(job.error || ('Stage: ' + job.stage + ' · ' + job.verified_parts + ' verified parts · ' + mb(job.saved_file_bytes) + ' / ' + mb(job.file_bytes)));
-        el('detail').textContent = job.files + ' files · source checked ' + mb(job.checked_file_bytes) + ' (final verification only) · file part limit ' + mb(job.budget) + ' · metadata ' + mb(job.metadata_bytes) + ' / ' + mb(job.metadata_limit) + (directory ? ' · local readback enabled' : ' · automatic downloads: local save remains unverified');
+        const perFile = job.capture_strategy === 'verified-per-file-v1';
+        const interval = job.capture_interval || {};
+        el('detail').textContent = job.files + ' files · source checked ' + mb(job.checked_file_bytes) + (perFile ? ' (per-file sealing; ' + job.verified_files + ' files sealed)' : ' (legacy final verification)') + ' · capture UTC ' + (interval.start || 'not started') + ' → ' + (interval.end || 'in progress') + ' · file part limit ' + mb(job.budget) + ' · metadata ' + mb(job.metadata_bytes) + ' / ' + mb(job.metadata_limit) + (directory ? ' · local readback enabled' : ' · automatic downloads: local save remains unverified');
         el('progress').value = job.file_bytes ? job.saved_file_bytes / job.file_bytes * 100 : 0;
         controls();
     }
@@ -166,7 +168,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const name = 'part-' + String(part.seq).padStart(6, '0') + '.zip';
                     await save(name, part.buffer, part.hash);
                     job = await call('ack', { seq: part.seq, sha256: part.hash });
-                } else if (job.phase === 'checking') job = await call('check');
+                } else if (job.phase === 'sealing' || job.phase === 'checking') job = await call('check');
                 else if (job.phase === 'complete') {
                     if (directory) await verifyExisting();
                     const manifest = new TextEncoder().encode(JSON.stringify(await call('manifest'), null, 2));

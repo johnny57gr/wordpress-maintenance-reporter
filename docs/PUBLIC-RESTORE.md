@@ -57,7 +57,7 @@ this case-sensitive basename expression:
 
 Other cache files/locations, original uploads, plugins, themes, `wp-config.php`,
 the site's main `.htaccess`, `advanced-cache.php` and `wp-cache-config.php`
-remain included. Unknown changing files still cause a refusal. Custom cache
+remain included. Unknown files changing during capture or sealing still cause a refusal. Custom cache
 locations/prefixes and other LiteSpeed generated trees are not automatically
 excluded. Older in-progress jobs retain their original inventory policy.
 
@@ -67,3 +67,31 @@ plugin. Cached pages or SQL references may otherwise point to omitted generated
 assets. The backup process never disables cache plugins or purges a live cache.
 Direct Streaming retains its existing inclusion policy. The manifest's
 `restore_verified` flag remains false; an actual restore is assessed separately.
+
+
+## RC8.5 verified per-file collections
+
+New jobs freeze paths during inventory. File sizes/identities bind at first capture,
+not at inventory time. Every range is checked before/after reading, then every byte
+range of each completed file is SHA-256 reread before that file is sealed. A final
+receipt-only audit requires exact complete coverage of all inventoried files and,
+for Full, the one complete SQL export. Nothing inventoried is silently skipped.
+After sealing, changes/deletion of a live file do not invalidate the captured bytes.
+Paths added after their directory was inventoried are outside this collection.
+Inventory itself is bounded and changing directory pagination still fails safely.
+
+The manifest records UTC inventory/capture/database request intervals, strategy and
+exclusions. These are capture intervals, not a point-in-time snapshot. Hashes detect
+byte mismatches; without writer coordination they cannot make arbitrary concurrent
+in-place writes atomic. Files from different moments, plugin update mixtures, and
+uploads inconsistent with SQL remain possible. Pause coordinated writes/updates
+when application consistency is needed. A continuously changing included file may
+still fail; disappearance before capture and mismatched or missing ranges fail.
+
+At most one retry of an unpublished attempt is allowed for a newly bound file with
+no earlier pending receipt or acknowledged bytes. Acknowledged prefixes are never
+rebound, replaced or duplicated. Pending replay must remain byte-identical.
+Local readback/ACK establishes saved part integrity, not a tested WordPress restore.
+Use the offline helper, import SQL separately, and test WordPress/data before use.
+Older checkpoints retain their original strict final source verification. Finish or
+discard new RC8.5 jobs before downgrading. Direct Streaming is unchanged.

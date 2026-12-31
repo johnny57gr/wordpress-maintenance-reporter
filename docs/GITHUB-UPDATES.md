@@ -1,3 +1,18 @@
+# GitHub updates - RC8.5
+
+Current pre-release: `v1.0.0-rc.8.5`, asset `maintenance-reporter-1.0.0-rc.8.5.zip`.
+RC8.4 discovers it through the existing anonymous PUC/WordPress channel.
+Native active updates preserve initialization, history, settings and Client Access.
+New Compatible jobs use verified per-file capture with frozen paths, first-read
+identity/size binding, complete range SHA-256 rereading before each file is sealed,
+and final receipt coverage verification. Later live changes do not invalidate sealed
+files. No point-in-time or common files/database snapshot is claimed. Existing
+checkpoints retain their strict legacy source-verification contract; finish/discard
+new RC8.5 jobs before downgrading. Safe exclusions, ACKs, readback and restore format
+remain. F12 Live QA, F03 and F09 remain OPEN. No production installation authorized.
+
+---
+
 # GitHub updates - RC8.4
 
 Current pre-release: `v1.0.0-rc.8.4`, asset `maintenance-reporter-1.0.0-rc.8.4.zip`.

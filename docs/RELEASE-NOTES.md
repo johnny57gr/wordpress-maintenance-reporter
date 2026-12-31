@@ -1,3 +1,36 @@
+# Maintenance Reporter 1.0.0-rc.8.5 - Verified Per-File Backup
+
+New Compatible jobs freeze inventory paths and bind each file's identity/size at
+first capture. All ranges of each completed file are SHA-256 reread before sealing,
+including ranges in earlier acknowledged parts. Later source changes and later
+path additions do not invalidate sealed bytes. Final verification audits complete,
+nonoverlapping receipt coverage instead of demanding a globally unchanged live tree.
+Missing inventoried files, unstable unsealed files, altered parts and incomplete
+coverage fail explicitly. One retry is limited to an unpublished attempt for a newly
+bound file without earlier pending/acknowledged bytes; receipts are never rewritten.
+
+Authorization, safe exclusions, SHA-256, local readback, ACK/resume, private bounded
+checkpoints and offline restore remain. Older checkpoints retain strict verification.
+New jobs must be finished/discarded before downgrading. Backup History recognizes
+both completion records and continues to say restore unverified. Direct Streaming,
+SQL export, metadata codec, schema, vendor libraries and CSS are unchanged.
+
+Manifest/UI state capture intervals, exclusions and later-addition scope. A collection
+is not a point-in-time or common files/database snapshot. Arbitrary concurrent
+in-place writes cannot be made atomic by hashing. Pause coordinated writes/updates
+for application consistency; continuously changing included files may still fail.
+
+PHP 8.2/8.3 targeted failures, native RC8.4 upgrade/preservation, actual Full backups
+with WP Super Cache 3.1.7 and periodic changes, plus independent file/SQL restores
+and WordPress boot gate this pre-release. Windows local QA does not certify Linux
+ctime behavior, affected hosting or application consistency on a changing site.
+
+Install maintenance-reporter-1.0.0-rc.8.5.zip, not a GitHub source archive.
+F12 Live QA, F03 and F09 remain OPEN. No production intervention.
+STOP - READY FOR REVIEW.
+
+---
+
 # Maintenance Reporter 1.0.0-rc.8.4 - WP Super Cache debug viewer
 
 New Compatible Files/Full jobs exclude only the exact configured WP Super Cache

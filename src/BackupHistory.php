@@ -47,7 +47,8 @@ final class BackupHistory
         $text = implode("\n", array_column($phases, 'client_summary'));
         $failed = in_array('failure', array_column($phases, 'status'), true);
         $compatible = str_contains($text, 'Compatible Mode');
-        $complete = $compatible ? str_contains($last['client_summary'], 'parts acknowledged by client; source ranges rechecked')
+        $complete = $compatible ? (str_contains($last['client_summary'], 'parts acknowledged by client; source ranges rechecked')
+            || str_contains($last['client_summary'], 'parts acknowledged by client; per-file SHA-256 and collection coverage verified'))
             : str_contains($last['client_summary'], 'server streaming finished;');
         $state = $manual ? Presentation::label($last['status']) . ' · Manual statement'
             : ($failed ? (str_contains($last['client_summary'], 'cancelled or discarded') ? 'Cancelled / discarded' : 'Failed / interrupted')

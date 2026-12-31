@@ -26,6 +26,10 @@ final class CompatibleBackup
     {
         CompatibleState::save($job);
     }
+    private static function perFile(array $job): bool
+    {
+        return ($job['capture_strategy'] ?? '') === 'verified-per-file-v1';
+    }
     public static function cleanup(): ?int
     {
         [$db, $key] = self::mutex();
@@ -73,6 +77,10 @@ final class CompatibleBackup
             'pending' => $j['pending'] === null ? null : ['seq' => $j['pending']['seq'], 'sha256' => $j['pending']['sha256'], 'bytes' => $j['pending']['bytes']],
             'error' => $diagnostic['message'] ?? null, 'diagnostic' => $diagnostic,
             'stage' => $diagnostic['stage'] ?? CompatibleFailure::stage($j),
+            'capture_strategy' => $j['capture_strategy'] ?? 'legacy-strict',
+            'capture_interval' => ['start' => $j['capture_started_at'] ?? null, 'end' => $j['capture_finished_at'] ?? null],
+            'database_interval' => ['start' => $j['database_started_at'] ?? null, 'end' => $j['database_finished_at'] ?? null],
+            'verified_files' => $j['sealed'] ?? 0,
             // A completed server job may still need its local manifest saved after a browser interruption.
             'can_continue' => $j['phase'] !== 'failed',
             'can_reduce' => $j['phase'] === 'transfer' && ($j['type'] === 'files' || $j['sql_done']) && $j['budget'] > self::MINIMUM,
@@ -87,10 +95,32 @@ final class CompatibleBackup
             'parts' => $j['parts'], 'excluded_directories' => $j['inventory']['excluded'] ?? [],
             'cache_exclusions' => $j['inventory']['cache_policy'] ?? [],
             'checkpoint_storage' => 'Private metadata outside the web root; at most 12 MiB including atomic replacement. No archive/SQL spool.',
-            'consistency' => 'One-request InnoDB SQL snapshot; at most 256 MiB SQL and 64 MiB compressed SQL response. Live files are not an atomic snapshot. Pause writes/updates.'];
+            'capture_strategy' => $j['capture_strategy'] ?? 'legacy-strict',
+            'inventory_interval' => ['start' => $j['inventory_started_at'] ?? null, 'end' => $j['inventory_finished_at'] ?? null],
+            'capture_interval' => ['start' => $j['capture_started_at'] ?? null, 'end' => $j['capture_finished_at'] ?? null],
+            'database_interval' => ['start' => $j['database_started_at'] ?? null, 'end' => $j['database_finished_at'] ?? null],
+            'later_additions' => 'Paths added after their directory was inventoried are outside this collection; no final live-tree equality is claimed.',
+            'consistency' => self::perFile($j)
+                ? 'Verified per-file collection over a time interval, not a point-in-time filesystem or files/database snapshot. Each file is identity-checked and all its captured ranges are SHA-256 reread before sealing. Later live changes do not invalidate sealed bytes. Concurrent in-place writes cannot be made atomic by hashes. SQL uses one separate InnoDB snapshot; pause coordinated writes/updates for application consistency. Restore remains unverified.'
+                : 'One-request InnoDB SQL snapshot; at most 256 MiB SQL and 64 MiB compressed SQL response. Live files are not an atomic snapshot. Pause writes/updates.'];
+    }
+    /** One retry only for a newly bound file in an unpublished attempt; never rewrite receipts. */
+    private static function prepare(array &$j): array
+    {
+        $before = $j;
+        try { return self::preparePart($j); }
+        catch (CompatibleFailure $error) {
+            $path = $error->diagnostic['path'] ?? '';
+            $index = array_search($path, array_column($before['inventory']['entries'] ?? [], 0), true);
+            if (!self::perFile($before) || $before['pending'] !== null || $error->diagnostic['code'] !== 'SOURCE_CHANGED'
+                || $index === false || $index < $before['bound']) { throw $error; }
+            $j = $before;
+            $j['safe_retries'] = ($j['safe_retries'] ?? 0) + 1;
+            return self::preparePart($j);
+        }
     }
     /** Stream source data once into a bounded response. No full payload/SQL string or disk spool. */
-    private static function prepare(array $j): array
+    private static function preparePart(array &$j): array
     {
         $i = $j['index']; $offset = $j['offset']; $ranges = []; $bytes = 0;
         $sql = $j['type'] !== 'files' && !$j['sql_done'];
@@ -101,6 +131,7 @@ final class CompatibleBackup
             $archive .= $piece;
         });
         if ($sql) {
+            if (self::perFile($j)) { $j['capture_started_at'] ??= gmdate('c'); $j['database_started_at'] = gmdate('c'); }
             $source = (static function () use (&$snapshot, &$bytes, &$ranges): \Generator {
                 $snapshot = new BackupDatabase(); $hash = hash_init('sha256'); $tail = '';
                 try {
@@ -114,17 +145,24 @@ final class CompatibleBackup
                 } finally { $snapshot->close(); }
             })();
         } else {
-            $source = (static function () use ($j, &$i, &$offset, &$ranges, &$bytes): \Generator {
-                $files = new BackupFiles(); $entries = $j['inventory']['entries']; $deadline = microtime(true) + 3; $metadata = 0;
+            $source = (static function () use (&$j, &$i, &$offset, &$ranges, &$bytes): \Generator {
+                $files = new BackupFiles(); $deadline = microtime(true) + 3; $metadata = 0;
                 $plan = $j['pending']['ranges'] ?? null;
-                while ($i < count($entries) && count($ranges) < self::MAX_RANGES && $bytes < $j['budget']) {
+                while ($i < count($j['inventory']['entries']) && count($ranges) < self::MAX_RANGES && $bytes < $j['budget']) {
                     if ($plan !== null && count($ranges) === count($plan)) { break; }
                     if ($plan === null && $ranges && microtime(true) >= $deadline) { break; }
-                    [$name, $stat] = $entries[$i];
+                    [$name, $stat] = $j['inventory']['entries'][$i];
+                    // Bound before opening/binding the next file; never bind a file we do not read.
+                    $size = strlen(json_encode(['path' => 'wordpress/' . $name, 'offset' => $offset, 'length' => self::MAXIMUM, 'sha256' => str_repeat('0', 64)], JSON_THROW_ON_ERROR)) + 1;
+                    if ($plan === null && $ranges && $metadata + $size > 196608) { break; }
+                    if (self::perFile($j) && $i === $j['bound']) {
+                        $stat = $files->captureIdentity($name);
+                        $j['inventory']['entries'][$i][1] = $stat;
+                        ++$j['bound'];
+                        $j['capture_started_at'] ??= gmdate('c');
+                    }
                     $length = $plan !== null ? $plan[count($ranges)]['length'] : min($stat['size'] - $offset, $j['budget'] - $bytes);
                     $r = ['path' => 'wordpress/' . $name, 'offset' => $offset, 'length' => $length, 'sha256' => str_repeat('0', 64)];
-                    $size = strlen(json_encode($r, JSON_THROW_ON_ERROR)) + 1;
-                    if ($plan === null && $ranges && $metadata + $size > 196608) { break; }
                     if ($plan !== null && ($plan[count($ranges)]['path'] !== $r['path'] || $plan[count($ranges)]['offset'] !== $offset)) { throw CompatibleFailure::source($name, 'retry_range', $plan[count($ranges)], $r); }
                     $hash = hash_init('sha256');
                     foreach ($files->rangeChunks($name, $stat, $offset, $length) as $piece) { hash_update($hash, $piece); yield $piece; }
@@ -147,7 +185,76 @@ final class CompatibleBackup
             $zip->finish();
         } finally { if (is_resource($input)) { fclose($input); } $snapshot?->close(); fclose($sink); }
         $receipt = $description + ['file' => sprintf('part-%06d.zip', $seq), 'sha256' => hash('sha256', $archive), 'bytes' => strlen($archive)];
+        if ($sql && self::perFile($j)) { $j['database_finished_at'] = gmdate('c'); }
         return [$archive, $receipt + ['next_index' => $i, 'next_offset' => $offset, 'sql' => $sql]];
+    }
+    /** Recheck a file's entire captured range set before advancing beyond completed files. */
+    private static function seal(array &$j): void
+    {
+        $files = new BackupFiles(); $read = 0; $deadline = microtime(true) + 2;
+        while ($j['sealed'] < $j['index'] && $read < $j['budget'] && microtime(true) < $deadline) {
+            $part = $j['parts'][$j['verify_part']] ?? null;
+            if ($part === null) { throw new \RuntimeException('Collection incomplete or inconsistent.'); }
+            if ($j['verify_range'] === count($part['ranges'])) { ++$j['verify_part']; $j['verify_range'] = 0; continue; }
+            $r = $part['ranges'][$j['verify_range']];
+            if ($r['path'] === 'database.sql') { ++$j['verify_range']; continue; }
+            [$name, $stat] = $j['inventory']['entries'][$j['sealed']];
+            if ($r['path'] !== 'wordpress/' . $name || $r['offset'] !== $j['seal_offset']
+                || $r['length'] < 0 || $r['offset'] + $r['length'] > $stat['size']) { throw new \RuntimeException('Collection incomplete or inconsistent.'); }
+            $hash = hash_init('sha256');
+            foreach ($files->rangeChunks($name, $stat, $r['offset'], $r['length']) as $piece) { hash_update($hash, $piece); }
+            $observed = hash_final($hash);
+            if ($observed !== $r['sha256']) { throw CompatibleFailure::source($name, 'range_sha256', ['sha256' => $r['sha256'], 'offset' => $r['offset'], 'length' => $r['length']], ['sha256' => $observed, 'offset' => $r['offset'], 'length' => $r['length']]); }
+            ++$j['verify_range']; $j['seal_offset'] += $r['length']; $read += $r['length']; $j['checked_bytes'] += $r['length'];
+            if ($j['seal_offset'] === $stat['size']) { ++$j['sealed']; $j['seal_offset'] = 0; }
+        }
+        $j['check'] = $j['sealed'];
+        if ($j['sealed'] === $j['index']) {
+            $done = $j['index'] === count($j['inventory']['entries'] ?? []) && ($j['type'] === 'files' || $j['sql_done']);
+            $j['phase'] = $done ? 'checking' : 'transfer';
+            if ($done) { $j['capture_finished_at'] = gmdate('c'); }
+        }
+    }
+    /** Bounded receipt-only audit: exact ordered coverage, no final access to the live tree. */
+    private static function checkCollection(array &$j): void
+    {
+        $entries = $j['inventory']['entries'] ?? [];
+        if ($j['pending'] !== null || $j['sealed'] !== count($entries) || $j['bound'] !== count($entries)) {
+            throw new \RuntimeException('Collection incomplete or inconsistent.');
+        }
+        $deadline = microtime(true) + 2; $limit = self::MAX_RANGES;
+        while ($j['collection_part'] < count($j['parts']) && $limit-- > 0 && microtime(true) < $deadline) {
+            $p = $j['parts'][$j['collection_part']]; $seq = $j['collection_part'] + 1;
+            $sql = count($p['ranges']) === 1 && $p['ranges'][0]['path'] === 'database.sql';
+            if ($p['seq'] !== $seq || $p['file'] !== sprintf('part-%06d.zip', $seq) || $p['job'] !== $j['id']
+                || !preg_match('/^[a-f0-9]{64}$/D', $p['sha256']) || !is_int($p['bytes']) || $p['bytes'] <= 0
+                || $p['bytes'] > ($sql ? self::SQL_RESPONSE : self::MAXIMUM) + self::OVERHEAD
+                || !$p['ranges'] || count($p['ranges']) > self::MAX_RANGES) { throw new \RuntimeException('Collection incomplete or inconsistent.'); }
+            if ($j['collection_range'] === count($p['ranges'])) {
+                if ($j['collection_payload'] > ($sql ? self::SQL_LIMIT : self::MAXIMUM)) { throw new \RuntimeException('Collection incomplete or inconsistent.'); }
+                ++$j['collection_part']; $j['collection_range'] = 0; $j['collection_payload'] = 0; continue;
+            }
+            $r = $p['ranges'][$j['collection_range']];
+            if (!is_int($r['offset']) || !is_int($r['length']) || $r['length'] < 0 || !preg_match('/^[a-f0-9]{64}$/D', $r['sha256'])) { throw new \RuntimeException('Collection incomplete or inconsistent.'); }
+            if ($sql) {
+                if ($j['type'] === 'files' || $j['collection_sql'] || $seq !== 1 || $r['offset'] !== 0 || $r['length'] <= 0) { throw new \RuntimeException('Collection incomplete or inconsistent.'); }
+                $j['collection_sql'] = true;
+            } else {
+                $e = $entries[$j['collection_index']] ?? null;
+                if ($e === null || $r['path'] !== 'wordpress/' . $e[0] || $r['offset'] !== $j['collection_offset']
+                    || $r['offset'] + $r['length'] > $e[1]['size'] || ($r['length'] === 0 && $e[1]['size'] !== 0)) { throw new \RuntimeException('Collection incomplete or inconsistent.'); }
+                $j['collection_offset'] += $r['length'];
+                if ($j['collection_offset'] === $e[1]['size']) { ++$j['collection_index']; $j['collection_offset'] = 0; }
+            }
+            $j['collection_payload'] += $r['length']; ++$j['collection_range'];
+        }
+        if ($j['collection_part'] === count($j['parts'])) {
+            $total = array_sum(array_map(static fn($e) => $e[1]['size'], $entries));
+            if ($j['collection_index'] !== count($entries) || $j['collection_offset'] !== 0 || $j['checked_bytes'] !== $total || $j['saved'] !== $total
+                || $j['collection_sql'] !== ($j['type'] !== 'files') || ($j['type'] !== 'files' && !$j['sql_done'])) { throw new \RuntimeException('Collection incomplete or inconsistent.'); }
+            BackupCenter::record($j['id'], $j['type'], 'Compatible Mode parts acknowledged by client; per-file SHA-256 and collection coverage verified; restore unverified');
+            $j['capture_finished_at'] ??= gmdate('c'); $j['phase'] = 'complete';
+        }
     }
     /** Called under an installation advisory lock, with fresh authorization on every request. */
     public static function dispatch(string $action, array $input): array
@@ -181,6 +288,9 @@ final class CompatibleBackup
                 'inventory' => $type === 'database' ? [] : ['cache_policy' => (new BackupFiles())->compatibleCachePolicy()],
                 'parts' => [], 'pending' => null, 'index' => 0, 'offset' => 0, 'saved' => 0, 'sql_done' => false, 'check' => 0, 'reduced' => false,
                 'verify_part' => 0, 'verify_range' => 0, 'checked_bytes' => 0];
+            $j += ['capture_strategy' => 'verified-per-file-v1', 'inventory_started_at' => gmdate('c'),
+                'bound' => 0, 'sealed' => 0, 'seal_offset' => 0, 'collection_part' => 0, 'collection_range' => 0,
+                'collection_index' => 0, 'collection_offset' => 0, 'collection_payload' => 0, 'collection_sql' => false];
             BackupCenter::record($j['id'], $type, 'Compatible Mode started; client save and restore unverified');
             wp_clear_scheduled_hook('mr_compatible_cleanup');
             if (!wp_schedule_single_event($j['expires'] + 1, 'mr_compatible_cleanup')) { throw new \RuntimeException('Expiry cleanup unavailable.'); }
@@ -195,7 +305,7 @@ final class CompatibleBackup
         if ($action === 'manifest') { return self::manifest($j); }
         if ($action === 'receipts') { return ['parts' => $j['parts']]; }
         if ($action === 'status' || $action === 'create') { return self::view($j); }
-        if ($action === 'ack' && in_array($j['phase'], ['checking', 'complete'], true)) {
+        if ($action === 'ack' && in_array($j['phase'], ['sealing', 'checking', 'complete'], true)) {
             $seq = filter_var($input['seq'] ?? null, FILTER_VALIDATE_INT);
             if ($seq !== false && $seq > 0 && isset($j['parts'][$seq - 1]) && hash_equals($j['parts'][$seq - 1]['sha256'], (string) ($input['sha256'] ?? ''))) { return self::view($j); }
             throw new \RuntimeException('Acknowledgement mismatch.');
@@ -214,6 +324,7 @@ final class CompatibleBackup
                     $minimum = CompatibleMetadata::minimumBytes($j);
                     if ($minimum > CompatibleState::LIMIT) { throw new \RuntimeException('Checkpoint metadata limit.'); }
                     $j['phase'] = 'transfer';
+                    if (self::perFile($j)) { $j['inventory_finished_at'] = gmdate('c'); }
                 }
             } elseif ($action === 'reduce' && $j['phase'] === 'transfer') {
                 if (($j['pending']['sql'] ?? false) || ($j['type'] !== 'files' && !$j['sql_done'])) { throw new \RuntimeException('SQL requires one bounded response; use Direct Streaming.'); }
@@ -253,7 +364,12 @@ final class CompatibleBackup
                     $ceiling = $limit < 0 ? self::MAXIMUM : max(self::MINIMUM, intdiv(max(0, $limit - memory_get_usage(true) - 33554432), 2));
                     $j['budget'] = max(self::MINIMUM, min(self::MAXIMUM, $ceiling, $j['budget'] * 2));
                 }
-                if ($j['index'] === count($j['inventory']['entries'] ?? []) && ($j['type'] === 'files' || $j['sql_done'])) { $j['phase'] = 'checking'; }
+                if (self::perFile($j) && $j['sealed'] < $j['index']) { $j['phase'] = 'sealing'; }
+                elseif ($j['index'] === count($j['inventory']['entries'] ?? []) && ($j['type'] === 'files' || $j['sql_done'])) { $j['phase'] = 'checking'; }
+            } elseif ($action === 'check' && self::perFile($j) && $j['phase'] === 'sealing') {
+                self::seal($j);
+            } elseif ($action === 'check' && self::perFile($j) && $j['phase'] === 'checking') {
+                self::checkCollection($j);
             } elseif ($action === 'check' && $j['phase'] === 'checking') {
                 $files = $j['type'] === 'database' ? null : new BackupFiles($j['inventory']['cache_policy'] ?? []);
                 $entries = $j['inventory']['entries'] ?? []; $dirs = $j['inventory']['directories'] ?? [];

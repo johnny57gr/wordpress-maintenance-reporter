@@ -1,5 +1,17 @@
 # Activation compatibility and the native upgrade release gate
 
+## RC8.5
+
+RC8.5 retains all earlier activation stamps and its own explicit fresh stamp.
+Native active RC8.4 upgrades initialize without reactivation or outgoing stamp
+rewriting and preserve history/settings/rights/Client Access. Schema is unchanged.
+Only newly created jobs use `verified-per-file-v1`; existing plain or compact
+checkpoints are never reinterpreted. Their pending replay, ACK, strict final source
+verification, authorization and cleanup continue under the previous contract.
+Do not downgrade with an active new RC8.5 job: older runtimes do not understand its
+sealing phase. Finish or discard it first. Completed offline restore format stays
+`mr-compatible-1` and the existing helper remains compatible.
+
 ## RC8.4
 
 RC8.4 retains all previous stamps and its own explicit fresh activation stamp.

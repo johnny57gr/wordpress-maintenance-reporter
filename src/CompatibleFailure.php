@@ -22,7 +22,7 @@ final class CompatibleFailure extends \RuntimeException
         return match ($job['phase'] ?? '') {
             'inventory' => 'Inventory',
             'transfer' => ($job['type'] ?? '') !== 'files' && !($job['sql_done'] ?? false) ? 'Database' : 'Files',
-            'checking' => 'Verification', 'complete' => 'Complete',
+            'sealing', 'checking' => 'Verification', 'complete' => 'Complete',
             default => 'Recovery',
         };
     }
@@ -68,6 +68,7 @@ final class CompatibleFailure extends \RuntimeException
             'Job unavailable or not owned.' => ['JOB_UNAVAILABLE', false, 'This job is unavailable, expired or belongs to another administrator.'],
             'An existing job must be resumed, cancelled or expire first.' => ['JOB_EXISTS', true, 'Continue or clear the existing job before starting another backup.'],
             'Backup incomplete.' => ['INCOMPLETE', false, 'The backup is incomplete. A restore manifest is unavailable.'],
+            'Collection incomplete or inconsistent.' => ['COLLECTION_INVALID', false, 'The captured collection has missing, overlapping or inconsistent ranges or file verification. Keep the parts; this job cannot complete safely.'],
             'Buffer unavailable.', 'Compression unavailable.' => ['DELIVERY_UNAVAILABLE', true, 'The hosting response could not be prepared. No new acknowledgement was received. Review hosting output settings, then continue.'],
             'ZIP requires 64-bit PHP, mbstring and zlib.' => ['ZIP_RUNTIME', false, 'Compatible Mode requires 64-bit PHP, mbstring and zlib.'],
             'Expiry cleanup unavailable.' => ['CLEANUP_UNAVAILABLE', false, 'Job expiry cleanup could not be scheduled. Review WordPress cron before starting again.'],

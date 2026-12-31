@@ -124,7 +124,10 @@ logs, tokens or configuration files to public issues.
   paths can cause refusal. Version-control directories are excluded.
 - Inventory supports at most 50,000 entries/directories, with additional path,
   per-directory and checkpoint limits. High file counts or very small parts
-  can exhaust metadata first. Changed sources fail closed.
+  can exhaust metadata first. New Compatible jobs seal each file after complete
+  SHA-256 range rereading; later live changes do not invalidate captured bytes.
+  Frozen inventory excludes later additions; changing or missing unsealed files
+  fail closed. Capture intervals and exclusions are explicit in the manifest.
 - Monthly reports are bounded to 5,000 records. Automatic destructive retention
   is disabled in this release, so stored history can grow.
 - Browser PDF output uses Print / Save as PDF; there is no server PDF renderer,
