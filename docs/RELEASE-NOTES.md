@@ -1,3 +1,25 @@
+## Stable 1.0.0 RELEASED — LIVE VERIFIED — 01/01/2027
+
+The owner confirms successful final Live QA at Kouseri Real Estate on
+01/01/2027: native updater discovery and RC8.5 → Stable 1.0.0 upgrade, version
+confirmation, Dashboard, preservation of history/backup records/settings, and
+working frontend — all PASS. This is owner-reported live acceptance; no new
+agent-executed tests or production intervention were performed for this update.
+
+F12 remains CLOSED — VERIFIED. F03 remains OPEN — ACCEPTED NON-BLOCKING
+LIMITATION. F09 remains OPEN — ACCEPTED NON-BLOCKING, incident attribution
+unconfirmed. Other historical/deferred findings and all documented Direct Mode,
+Compatible Mode, hosting-resource and SQL-request limits remain unchanged.
+There is no common atomic files/database snapshot; Compatible Mode remains
+recommended on restrictive hosting. Live acceptance covers this site/profile,
+not universal hosting/cache certification.
+
+Only documentation/evidence is updated. Published ZIP, release source commit,
+tag v1.0.0 and GitHub Release remain unchanged. The initial failed QA evidence
+and previous release evidence remain historical; this acceptance supersedes the
+pending final-review status only. See [final acceptance evidence](stable-release-resume-20270101.json).
+**STOP — VERSION 1.0.0 COMPLETE.**
+
 # Maintenance Reporter 1.0.0 - Stable, 01/01/2027
 
 Stable 1.0.0 promotes the owner-approved RC8.5 functional baseline. Runtime

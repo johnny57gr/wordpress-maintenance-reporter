@@ -3,6 +3,13 @@
 Maintenance history, private monthly reports and browser-delivered backups for
 WordPress administrators. **Version: 1.0.0 - Stable**, approved 01/01/2027.
 
+**RELEASED — LIVE VERIFIED**, owner acceptance 01/01/2027: Kouseri Real Estate
+native RC8.5 → 1.0.0 update, version, Dashboard, history/backup records/settings
+preservation and frontend all PASS. This is owner-confirmed Live QA for that
+site/profile. All known limits and finding dispositions below remain unchanged.
+See [final acceptance evidence](https://github.com/johnny57gr/wordpress-maintenance-reporter/blob/main/docs/stable-release-resume-20270101.json).
+**STOP — VERSION 1.0.0 COMPLETE.**
+
 Download the [Stable installation ZIP](https://github.com/johnny57gr/wordpress-maintenance-reporter/releases/download/v1.0.0/maintenance-reporter-1.0.0.zip).
 See [release notes](https://github.com/johnny57gr/wordpress-maintenance-reporter/blob/main/docs/RELEASE-NOTES.md)
 and the bundled offline restore guide. RC8.5 is the approved functional baseline.
@@ -147,7 +154,7 @@ support F12 closure for that profile. Bounded quota and other deferred hosting,
 browser and compatibility matrices retain their recorded limits.
 
 Private environments, fixtures and raw evidence are not packaged. See the
-[release evidence](https://github.com/johnny57gr/wordpress-maintenance-reporter/blob/main/docs/stable-release-20270101.json).
+[release evidence](https://github.com/johnny57gr/wordpress-maintenance-reporter/blob/main/docs/stable-release-resume-20270101.json).
 
 ## License and dependencies
 

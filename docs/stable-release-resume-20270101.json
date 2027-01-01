@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "status": "PUBLISHED - STABLE/LATEST - ALL REQUIRED GATES PASS - STOP READY FOR FINAL REVIEW",
+  "status": "Stable 1.0.0 RELEASED — LIVE VERIFIED",
   "resume_started_utc": "2027-01-01T14:47:52+00:00",
   "owner_approval_date": "2027-01-01",
   "baseline": "Owner-approved RC8.5",
@@ -308,7 +308,7 @@
   "initial_active_minutes": 10.41,
   "initial_started_utc": "2027-01-01T14:33:08+00:00",
   "local_gates_completed_utc": "2027-01-01T14:51:40.193995+00:00",
-  "stop": "STOP - READY FOR FINAL REVIEW after authorized Stable publication/public verification only.",
+  "stop": "STOP — VERSION 1.0.0 COMPLETE.",
   "committed_reproducibility": {
     "all_pass": true,
     "commit": "f95f4d76fdd089da1374c4445fceb270d06c7779",
@@ -328,5 +328,34 @@
   "additional_elapsed_minutes": 16.39,
   "total_active_elapsed_minutes": 26.8,
   "total_wall_elapsed_minutes": 31.13,
-  "timing_scope": "Initial attempt plus resume active elapsed includes tool/approval/network waits; total wall also includes the gap awaiting the resume instruction. Evidence-only Git commit/push follows this timestamp."
+  "timing_scope": "Initial attempt plus resume active elapsed includes tool/approval/network waits; total wall also includes the gap awaiting the resume instruction. Evidence-only Git commit/push follows this timestamp.",
+  "final_acceptance": {
+    "status": "Stable 1.0.0 RELEASED — LIVE VERIFIED",
+    "owner_confirmation_date": "2027-01-01",
+    "site": "Kouseri Real Estate",
+    "source": "Explicit owner confirmation in this conversation; not a new agent-executed live test",
+    "checks": {
+      "native_updater_discovery": "PASS — owner confirmed",
+      "native_rc85_to_stable_upgrade": "PASS — owner confirmed",
+      "version_confirmation": "PASS — owner confirmed",
+      "dashboard": "PASS — owner confirmed",
+      "history_preserved": "PASS — owner confirmed",
+      "backup_records_preserved": "PASS — owner confirmed",
+      "settings_preserved": "PASS — owner confirmed",
+      "frontend_functional": "PASS — owner confirmed"
+    },
+    "dispositions": {
+      "F12": "CLOSED - VERIFIED",
+      "F03": "OPEN - ACCEPTED NON-BLOCKING LIMITATION",
+      "F09": "OPEN - ACCEPTED NON-BLOCKING; incident attribution unconfirmed",
+      "other_historical_deferred": "unchanged; no blanket closure"
+    },
+    "scope": "Final acceptance of released 1.0.0 on this site/profile. All documented limits and historical/deferred findings remain unchanged; no universal hosting/cache or common atomic files/database snapshot claim.",
+    "prior_publication_status": "PUBLISHED - STABLE/LATEST - ALL REQUIRED GATES PASS - STOP READY FOR FINAL REVIEW",
+    "change_scope": "Documentation/evidence only and corresponding commit/push. No code change, test, production operation, ZIP build, tag or GitHub Release/artifact modification.",
+    "initial_failed_evidence": "docs/stable-release-20270101.json preserved unchanged",
+    "recorded_utc": "2027-01-01T15:10:10.150569+00:00",
+    "documentation_update_started_utc": "2027-01-01T15:09:32+00:00",
+    "stop": "STOP — VERSION 1.0.0 COMPLETE."
+  }
 }
