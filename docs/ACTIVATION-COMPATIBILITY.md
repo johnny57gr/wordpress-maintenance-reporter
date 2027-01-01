@@ -1,3 +1,14 @@
+# Stable 1.0.0 activation compatibility
+
+1.0.0 retains every explicit RC7-through-RC8.5 activation stamp and adds its own
+fresh 1.0.0 stamp. Native active RC8.5 upgrade must initialize on a new process
+without reactivation/stamp rewriting and preserve history/settings/Client Access.
+Schema, authority, policy, checkpoints and restore format are unchanged.
+The release gates below continue to apply. Historical F08/deferred dispositions
+are not silently closed by Stable approval. F03/F09 are owner-accepted non-blocking
+open limitations for 1.0.0; F12 is CLOSED - VERIFIED. Earlier approval/blocker
+statements below refer to their historical releases.
+
 # Activation compatibility and the native upgrade release gate
 
 ## RC8.5

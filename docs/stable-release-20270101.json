@@ -1,0 +1,149 @@
+{
+  "version": "1.0.0",
+  "status": "BLOCKED - NOT PUBLISHED - STOP READY FOR FINAL REVIEW",
+  "owner_approval_date": "2027-01-01",
+  "approved_functional_baseline": "1.0.0-rc.8.5",
+  "dispositions": {
+    "F12": "CLOSED - VERIFIED",
+    "F03": "OPEN - ACCEPTED NON-BLOCKING LIMITATION",
+    "F09": "OPEN - ACCEPTED NON-BLOCKING; incident attribution unconfirmed",
+    "other_historical_deferred": "unchanged; no blanket closure"
+  },
+  "started_utc": "2027-01-01T14:33:08+00:00",
+  "completed_utc": "2027-01-01T14:43:32.706654+00:00",
+  "elapsed_minutes": 10.41,
+  "artifact": {
+    "all_pass": true,
+    "zip": "dist/maintenance-reporter-1.0.0.zip",
+    "bytes": 354154,
+    "sha256": "ec38a4e041f05e731b4cd4dfcd48167fc03a1541b4fe784294d1e9dd74600c39",
+    "entries": 202,
+    "changed_from_rc85": [
+      "ACTIVATION-COMPATIBILITY.md",
+      "GITHUB-UPDATES.md",
+      "README.md",
+      "RELEASE-NOTES.md",
+      "maintenance-reporter.php",
+      "src/AdminPages.php",
+      "src/Bootstrap.php",
+      "src/Lifecycle.php"
+    ],
+    "runtime_only_versions_activation_and_stable_label": true,
+    "backup_security_schema_updater_ui_implementation_identical": true,
+    "vendor_identical": true,
+    "explicit_allowlist_no_development_or_private_inputs": true,
+    "GPL_NOTICE_dependency_licenses_included": true,
+    "CRC_exact_sources": true,
+    "lint": {
+      "82": {
+        "files": 107,
+        "all_pass": true
+      },
+      "83": {
+        "files": 107,
+        "all_pass": true
+      }
+    }
+  },
+  "gate_status": {
+    "php_lint": "PASS: 107 files each, PHP 8.2.36/8.3.30",
+    "isolated_initialization_loading": "PASS: 7 tests / 80 assertions per PHP; fixture now accepts Stable and rejects future 9.0.0",
+    "native_php82": {
+      "checks": {
+        "native_active_rc85_upgrade": true,
+        "initialized_without_reactivation": true,
+        "grant_preserved": true,
+        "client_allowed": true,
+        "events_preserved": true,
+        "evidence_preserved": true,
+        "settings_preserved": true,
+        "roles_preserved": true,
+        "users_preserved": true,
+        "usermeta_preserved": true,
+        "dataset_preserved": true,
+        "upload_hash_preserved": true,
+        "stable_channel": true,
+        "basic_functions": true,
+        "dashboard_history_direct_sql_smoke": true,
+        "installed_exact_zip": true,
+        "temporary_client_removed": true
+      },
+      "all_pass": true
+    },
+    "native_php82_qualification": "Recorded checks passed, but execution overlapped backup diagnostic tests on the same site; repeat serially before release acceptance.",
+    "native_php83": "BLOCKED before Stable upgrade: outgoing activation refused with Matching explicit resume required.",
+    "native_fresh_install_activation": "NOT RUN",
+    "inherited_stamps_forward_upgrade": "NOT RUN",
+    "targeted_real_filesystem": "INVALIDATED by overlapping native replacement/deactivation; partial per-file outputs pass but diagnostics fail (82:4 tests/19 assertions/1 failure; 83:5/21/1). Not accepted as release evidence.",
+    "reproducible_committed_build": "NOT RUN",
+    "anonymous_download_native_public_discovery": "NOT RUN - no publication"
+  },
+  "blocker": {
+    "scope": "Existing isolated PHP 8.3 F12 QA installation only; no production",
+    "cause": "Agent orchestration error: targeted backup tests and native upgrade harness were launched concurrently against the same sites. Native deactivation/replacement interfered with active diagnostic fixtures.",
+    "observed_state": {
+      "kind": "record",
+      "phase": "prepared",
+      "status": "running",
+      "checkpoint": []
+    },
+    "effect": "Outgoing RC8.5 activation refuses pending authority; Stable upgrade gate cannot run.",
+    "cleanup_attempt": "Read-only inspection confirmed pending record. Exact-identity cleanup refused because the original Compatible checkpoint was absent. No authority/stamp/database rewrite or forced completion occurred.",
+    "required_before_resume": "Restore or reprovision the affected isolated QA fixture from an approved known baseline, then rerun native/fresh/preservation and targeted gates serially. This is a QA environment blocker; no Stable runtime defect is established."
+  },
+  "attempts": [
+    {
+      "outcome": "environment prerequisite failure",
+      "detail": "Existing local MySQL was stopped. Approved escalation started existing Laragon MySQL 8.4; no server/configuration infrastructure added."
+    },
+    {
+      "outcome": "harness preparation error",
+      "detail": "An inline PowerShell/Python quoting command failed; the intended changes were subsequently applied from a file."
+    },
+    {
+      "outcome": "harness diagnostic error",
+      "detail": "First read-only pending-state probe omitted autoloading for the inactive plugin and failed. Corrected probe read state only."
+    },
+    {
+      "outcome": "fixture compatibility adjustment before tests",
+      "detail": "Historical F08 test classified unreleased 1.0.0 as unknown. Updated its local fixture to accept Stable, cover all outgoing stamps and reject 9.0.0. No permission/security protection removed."
+    },
+    {
+      "outcome": "release stopped",
+      "detail": "Required PHP 8.3 native gate blocked; no additional implementation/publication attempted."
+    }
+  ],
+  "local_cleanup": {
+    "82": {
+      "diagnostic_source_fixture_removed": true
+    },
+    "83": {
+      "diagnostic_source_fixture_removed": true
+    }
+  },
+  "remaining_qa_state": {
+    "php82": "Stable exact ZIP installed/initialized; temporary granted client removed; smoke checkpoint cancelled. Automatic operation history retained.",
+    "php83": "RC8.5 code remains installed; activation incomplete/inactive with pending record authority. No temporary release client was created. Original failure logs retained privately.",
+    "fresh_configs_databases": "Not changed/created; preparation scripts only were written.",
+    "mysql": "Existing local MySQL was started with approved escalation and remains running."
+  },
+  "limits": [
+    "Direct Mode long responses remain subject to hosting/PHP/proxy/CDN caps; Compatible Mode recommended for restrictive hosting.",
+    "Compatible file parts do not remove CPU/memory/I/O/disk/time limits; private writable metadata outside web root required.",
+    "Compatible SQL remains one snapshot request, 256 MiB final SQL / 64 MiB compressed plus 256 KiB overhead / 8 MiB raw row; hosting time/resources can refuse smaller exports.",
+    "No common atomic files/database or point-in-time filesystem snapshot; coordinate application writes.",
+    "No unrelated stress or broad hosting/browser matrices rerun; historical deferred results unchanged."
+  ],
+  "publication": {
+    "performed": false,
+    "commit": null,
+    "tag": null,
+    "release_url": null,
+    "zip_url": null,
+    "push": false,
+    "base_head": "b0e48660655c6ce74fd988cf4a5fb20b6c062edf"
+  },
+  "production_intervention": false,
+  "private_evidence": ".cache/stable/ (never package/publish snapshots, credentials or logs)",
+  "stop": "STOP - READY FOR FINAL REVIEW. No publication or further implementation under this failed gate."
+}

@@ -1,7 +1,7 @@
-"""Build the RC8.5 plugin ZIP from explicit runtime sources; never overwrite output.
+"""Build the Stable 1.0.0 plugin ZIP from explicit runtime sources; never overwrite output.
 
 Run from a Git checkout with Python 3.10+:
-    python tools/build-release.py --output dist/maintenance-reporter-1.0.0-rc.8.5.zip
+    python tools/build-release.py --output dist/maintenance-reporter-1.0.0.zip
 No network, build framework, site access or functional changes are involved.
 """
 from pathlib import Path
@@ -31,8 +31,8 @@ def build(output):
     main = (root / 'maintenance-reporter.php').read_text(encoding='utf-8')
     version = re.search(r'^ \* Version: (.+)$', main, re.M).group(1).strip()
     check(root)  # Reject a version bump that loses the outgoing fresh activation stamp.
-    if version != '1.0.0-rc.8.5':
-        raise ValueError('This packaging recipe targets RC8.5 only.')
+    if version != '1.0.0':
+        raise ValueError('This packaging recipe targets Stable 1.0.0 only.')
     entries = {}
     for name in runtime + ['LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md']:
         path = root / name
@@ -50,6 +50,8 @@ def build(output):
                 ['git', '-C', str(root), 'show', 'HEAD:' + name]):
             raise ValueError('Uncommitted runtime change: ' + name)
         entries['maintenance-reporter/' + name] = data
+    entries['maintenance-reporter/README.md'] = (root / 'README.md').read_bytes()
+    entries['maintenance-reporter/RELEASE-NOTES.md'] = (root / 'docs/RELEASE-NOTES.md').read_bytes()
     entries['maintenance-reporter/offline/restore-compatible.py'] = (
         root / 'tools/restore-compatible.py').read_bytes()
     entries['maintenance-reporter/GITHUB-UPDATES.md'] = (

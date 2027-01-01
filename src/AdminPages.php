@@ -227,6 +227,6 @@ final class AdminPages
         echo '<div class="mr-panel"><h2>' . esc_html__('Date and time', 'maintenance-reporter') . '</h2><p>' . esc_html__('Dates and monthly report periods follow the WordPress timezone. Stored timestamps remain UTC.', 'maintenance-reporter') . ' <a href="' . esc_url(admin_url('options-general.php')) . '">' . esc_html__('WordPress General Settings', 'maintenance-reporter') . '</a></p>';
         echo '<h2>' . esc_html__('Data preservation', 'maintenance-reporter') . '</h2><p>' . esc_html__('Automatic history deletion is disabled. Stored history will grow over time.', 'maintenance-reporter') . '</p><p>';
         echo esc_html($settings['delete_on_uninstall'] ? __('Existing uninstall policy: delete data. This screen does not change it.', 'maintenance-reporter') : __('Uninstall policy: retain recorded data.', 'maintenance-reporter'));
-        echo '</p><h2>' . esc_html__('Plugin information', 'maintenance-reporter') . '</h2><p>' . esc_html('Maintenance Reporter ' . Bootstrap::VERSION) . '</p><p class="description">' . esc_html__('Single-site release candidate for testing. HTML reports support browser Print / Save as PDF.', 'maintenance-reporter') . '</p></div>';
+        echo '</p><h2>' . esc_html__('Plugin information', 'maintenance-reporter') . '</h2><p>' . esc_html('Maintenance Reporter ' . Bootstrap::VERSION) . '</p><p class="description">' . esc_html__('Single-site Stable release. HTML reports support browser Print / Save as PDF.', 'maintenance-reporter') . '</p></div>';
     }
 }

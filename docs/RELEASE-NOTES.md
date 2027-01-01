@@ -1,3 +1,66 @@
+# Maintenance Reporter 1.0.0 - Stable, 01/01/2027
+
+Stable 1.0.0 promotes the owner-approved RC8.5 functional baseline. Runtime
+changes are limited to header/runtime version, the explicit 1.0.0 activation
+stamp and the Settings description changing from release candidate to Stable. Existing schema, security, capture/reporting, backups, restore format,
+dependencies and UI remain unchanged. No new feature or migration is introduced.
+
+Features: update history/evidence, manual maintenance and backup records,
+administrator dashboard, private monthly client reports and browser Print/Save
+as PDF, explicit Client Access grants/revocation, Files/Database/Full downloads,
+Direct Streaming and resumable Compatible Mode with SHA-256, local readback and
+the bundled offline restore helper. Completion remains restore-unverified until
+an independent restore is checked.
+
+Use Compatible Mode on restrictive hosting. Direct Streaming is one long-lived
+response and can be truncated by PHP/webserver/proxy/CDN/account limits (F03).
+Compatible Mode bounds file parts and checkpoints but cannot bypass CPU, memory,
+disk, I/O, timeout or response limits. It requires private writable metadata
+outside the web root and a supporting browser for native folder save/readback.
+Its SQL export still uses one InnoDB snapshot request: 256 MiB final SQL,
+64 MiB compressed response plus 256 KiB ZIP overhead, and 8 MiB raw row maximum.
+SQL cannot resume its transaction across requests; oversized/incomplete Full or
+Database jobs fail explicitly. Not every database below the size bounds fits
+hosting time/resources. Direct SQL remains subject to its request/hosting limits.
+
+Files are captured over an interval, with frozen paths and complete per-file
+SHA-256 range rereading before sealing. Later additions are outside the inventory;
+later changes do not invalidate sealed bytes. Unstable/missing unsealed sources
+fail. Safe generated-cache exclusions and capture intervals appear in manifests.
+There is no common atomic files/database or point-in-time filesystem snapshot.
+Coordinate writes, updates and schema changes for stronger application consistency.
+
+Owner decisions: F12 CLOSED - VERIFIED (owner-confirmed Kouseri Live Full and
+independent offline restore evidence); F03 OPEN - ACCEPTED NON-BLOCKING LIMITATION;
+F09 OPEN - ACCEPTED NON-BLOCKING, incident attribution unconfirmed. Other deferred
+findings remain historical/open as recorded. This is not universal hosting/cache
+certification. No production intervention is part of this release.
+
+Install maintenance-reporter-1.0.0.zip, with slug maintenance-reporter, rather than
+GitHub source archives. Native RC8.5 upgrades retain activation, history, settings
+and Client Access without reactivation. RC installations discover Stable through
+their existing updater; 1.0.0 then defaults to Stable-only offers. A deliberate
+MAINTENANCE_REPORTER_PRERELEASE_UPDATES=true override still opts into pre-releases.
+
+Release gates and public verification are recorded in stable-release-20270101.json.
+Earlier notes below are historical, including superseded blocking/approval states.
+
+---
+
+## Tracking update — 01/01/2027: F12 CLOSED — VERIFIED
+
+Owner explicitly approved F12 closure based on RC8.5 and the successful Kouseri
+Live Compatible Full Backup. Live completion is owner-confirmed; the separate
+[independent offline Full restore](kouseri-independent-full-restore-20270101.json)
+records PASS for 26,580 files / 52 parts, full SHA-256/CRC/range readback, SQL
+import with exact data for 37 tables / 11,233 rows, WordPress boot and
+frontend/login/admin HTTP smoke. This supersedes historical F12 OPEN statements
+below; original evidence and manifests remain unchanged. It does not certify
+all hosting/cache profiles or a common point-in-time files/database snapshot.
+F03/F09 remain OPEN without closure or disposition changes. Documentation only;
+no new tests, runtime changes, deployment or release. Stable 1.0 awaits separate
+approval. STOP — READY FOR REVIEW.
+
 # Maintenance Reporter 1.0.0-rc.8.5 - Verified Per-File Backup
 
 New Compatible jobs freeze inventory paths and bind each file's identity/size at

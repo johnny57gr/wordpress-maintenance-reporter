@@ -1,0 +1,274 @@
+{
+  "version": "1.0.0",
+  "status": "PRE-PUBLICATION GATES PASS - STABLE PUBLICATION AUTHORIZED",
+  "resume_started_utc": "2027-01-01T14:47:52+00:00",
+  "owner_approval_date": "2027-01-01",
+  "baseline": "Owner-approved RC8.5",
+  "dispositions": {
+    "F12": "CLOSED - VERIFIED",
+    "F03": "OPEN - ACCEPTED NON-BLOCKING LIMITATION",
+    "F09": "OPEN - ACCEPTED NON-BLOCKING; incident attribution unconfirmed",
+    "other_historical_deferred": "unchanged; no blanket closure"
+  },
+  "initial_attempt": "docs/stable-release-20270101.json (unchanged failure evidence)",
+  "fixture_recovery": {
+    "baseline": "RC8.5 independently restored SQL, 57 tables/1205 rows and WordPress initialization PASS in .cache/rc85/83-restore.json",
+    "sql_sha256": "8981b9dada6a0085c496fe4132b0d920a44545e6f9aaab3e9f4a66cd8469aa24",
+    "failed_evidence_sha256": "aa9529a6fff59e918e8465bb43a42c55790a1099c08aa2115aa2cf6e7e04ba52",
+    "original_zip_sha256": "ec38a4e041f05e731b4cd4dfcd48167fc03a1541b4fe784294d1e9dd74600c39"
+  },
+  "recovery_scope": "Only existing isolated mr_f12_83_20261231 database restored through native SQL from independently verified RC8.5 Full restore (57 tables/1205 rows). Original failed DB captured privately before import. No per-option authority edits, forced completion, integrity/security bypass or production intervention.",
+  "serial_order": [
+    {
+      "stage": "native-upgrade-preservation-smoke-82",
+      "start_epoch": 1798814954.134204,
+      "end_epoch": 1798814975.4352627,
+      "pass": true
+    },
+    {
+      "stage": "native-upgrade-preservation-smoke-83",
+      "start_epoch": 1798814975.4352627,
+      "end_epoch": 1798815001.4876509,
+      "pass": true
+    },
+    {
+      "stage": "fresh-native-install-activation-82",
+      "start_epoch": 1798815004.3361115,
+      "end_epoch": 1798815021.1572132,
+      "pass": true
+    },
+    {
+      "stage": "fresh-native-install-activation-83",
+      "start_epoch": 1798815021.1572132,
+      "end_epoch": 1798815035.9489126,
+      "pass": true
+    }
+  ],
+  "tests": {
+    "82": {
+      "php": "8.2.36",
+      "native_upgrade_preservation_smoke": {
+        "checks": {
+          "native_active_rc85_upgrade": true,
+          "initialized_without_reactivation": true,
+          "grant_preserved": true,
+          "client_allowed": true,
+          "events_preserved": true,
+          "evidence_preserved": true,
+          "settings_preserved": true,
+          "roles_preserved": true,
+          "users_preserved": true,
+          "usermeta_preserved": true,
+          "dataset_preserved": true,
+          "upload_hash_preserved": true,
+          "stable_channel": true,
+          "basic_functions": true,
+          "dashboard_history_direct_sql_smoke": true,
+          "installed_exact_zip": true,
+          "temporary_client_removed": true
+        },
+        "all_pass": true
+      },
+      "fresh_install_activation": {
+        "fresh_database_native_install_activation": true,
+        "new_process_initialized": true,
+        "runtime": "1.0.0",
+        "stamp": "1.0.0",
+        "all_pass": true
+      },
+      "stable_channel": {
+        "checks": {
+          "stable_default": true,
+          "rc_default": true,
+          "flagged_and_unflagged_rc_skipped": true,
+          "stable_cache": true
+        },
+        "all_pass": true
+      },
+      "basic_functions": {
+        "checks": {
+          "maintenance-reporter-dashboard": true,
+          "maintenance-reporter": true,
+          "maintenance-reporter-manual": true,
+          "maintenance-reporter-backup-center": true,
+          "maintenance-reporter-reports": true,
+          "maintenance-reporter-settings": true,
+          "maintenance-reporter-clients": true,
+          "monthly_report_data": true,
+          "compatible_create_status": true,
+          "compatible_cancel_cleanup": true,
+          "anonymous_backup_denied": true
+        },
+        "all_pass": true
+      },
+      "direct_sql_smoke": {
+        "initialized": true,
+        "dashboard_rendered": true,
+        "history_rendered": true,
+        "authorized_database_snapshot_export": true,
+        "sql_bytes": 1354304
+      }
+    },
+    "83": {
+      "php": "8.3.30",
+      "native_upgrade_preservation_smoke": {
+        "checks": {
+          "native_active_rc85_upgrade": true,
+          "initialized_without_reactivation": true,
+          "grant_preserved": true,
+          "client_allowed": true,
+          "events_preserved": true,
+          "evidence_preserved": true,
+          "settings_preserved": true,
+          "roles_preserved": true,
+          "users_preserved": true,
+          "usermeta_preserved": true,
+          "dataset_preserved": true,
+          "upload_hash_preserved": true,
+          "stable_channel": true,
+          "basic_functions": true,
+          "dashboard_history_direct_sql_smoke": true,
+          "installed_exact_zip": true,
+          "temporary_client_removed": true
+        },
+        "all_pass": true
+      },
+      "fresh_install_activation": {
+        "fresh_database_native_install_activation": true,
+        "new_process_initialized": true,
+        "runtime": "1.0.0",
+        "stamp": "1.0.0",
+        "all_pass": true
+      },
+      "stable_channel": {
+        "checks": {
+          "stable_default": true,
+          "rc_default": true,
+          "flagged_and_unflagged_rc_skipped": true,
+          "stable_cache": true
+        },
+        "all_pass": true
+      },
+      "basic_functions": {
+        "checks": {
+          "maintenance-reporter-dashboard": true,
+          "maintenance-reporter": true,
+          "maintenance-reporter-manual": true,
+          "maintenance-reporter-backup-center": true,
+          "maintenance-reporter-reports": true,
+          "maintenance-reporter-settings": true,
+          "maintenance-reporter-clients": true,
+          "monthly_report_data": true,
+          "compatible_create_status": true,
+          "compatible_cancel_cleanup": true,
+          "anonymous_backup_denied": true
+        },
+        "all_pass": true
+      },
+      "direct_sql_smoke": {
+        "initialized": true,
+        "dashboard_rendered": true,
+        "history_rendered": true,
+        "authorized_database_snapshot_export": true,
+        "sql_bytes": 1129195
+      }
+    }
+  },
+  "reused_valid_checks": {
+    "initial_php_lint": "107 files per PHP 8.2/8.3 PASS; runtime/package unchanged",
+    "initial_isolated_initialization_loading": "7 tests/80 assertions per PHP PASS; unaffected by shared WordPress fixture",
+    "rc85_targeted_backup_security_restore": "Historical scoped evidence retained; backup/SQL/security/vendor/updater implementation remains byte-identical to RC8.5. No unrelated stress rerun."
+  },
+  "fresh_fixture_cleanup": {
+    "all_pass": true,
+    "original_configs_and_plugin_files_restored": true
+  },
+  "artifact": {
+    "all_pass": true,
+    "zip": "dist/maintenance-reporter-1.0.0.zip",
+    "bytes": 354154,
+    "sha256": "ec38a4e041f05e731b4cd4dfcd48167fc03a1541b4fe784294d1e9dd74600c39",
+    "entries": 202,
+    "changed_from_rc85": [
+      "ACTIVATION-COMPATIBILITY.md",
+      "GITHUB-UPDATES.md",
+      "README.md",
+      "RELEASE-NOTES.md",
+      "maintenance-reporter.php",
+      "src/AdminPages.php",
+      "src/Bootstrap.php",
+      "src/Lifecycle.php"
+    ],
+    "runtime_only_versions_activation_and_stable_label": true,
+    "backup_security_schema_updater_ui_implementation_identical": true,
+    "vendor_identical": true,
+    "explicit_allowlist_no_development_or_private_inputs": true,
+    "GPL_NOTICE_dependency_licenses_included": true,
+    "CRC_exact_sources": true,
+    "lint": {
+      "82": {
+        "files": 107,
+        "all_pass": true
+      },
+      "83": {
+        "files": 107,
+        "all_pass": true
+      }
+    }
+  },
+  "reproducibility": {
+    "all_pass": true,
+    "exact_original_approved_zip": true,
+    "deterministic_rebuild": true,
+    "version_and_activation_consistency": {
+      "version": "1.0.0",
+      "explicit_activation_stamps": [
+        "1.0.0-rc.7",
+        "1.0.0-rc.7.1",
+        "1.0.0-rc.7.2",
+        "1.0.0-rc.8",
+        "1.0.0-rc.8.1",
+        "1.0.0-rc.8.2",
+        "1.0.0-rc.8.3",
+        "1.0.0-rc.8.4",
+        "1.0.0-rc.8.5",
+        "1.0.0"
+      ],
+      "all_pass": true
+    },
+    "failed_evidence_unchanged": true,
+    "serial_no_overlap": true,
+    "whitespace_note": "README.md:171: new blank line at EOF.",
+    "whitespace_disposition": "README trailing blank line is cosmetic; original tested package retained byte-for-byte. No integrity or security check changed.",
+    "sha256": "ec38a4e041f05e731b4cd4dfcd48167fc03a1541b4fe784294d1e9dd74600c39"
+  },
+  "limits": [
+    "Direct Mode long responses remain subject to hosting/PHP/proxy/CDN caps; Compatible Mode recommended for restrictive hosting.",
+    "Compatible file parts do not remove CPU/memory/I/O/disk/time limits; private writable metadata outside web root required.",
+    "Compatible SQL remains one snapshot request, 256 MiB final SQL / 64 MiB compressed plus 256 KiB overhead / 8 MiB raw row; hosting time/resources can refuse smaller exports.",
+    "No common atomic files/database or point-in-time filesystem snapshot; coordinate application writes.",
+    "No unrelated stress or broad hosting/browser matrices rerun; historical deferred results unchanged."
+  ],
+  "publication": {
+    "performed": false,
+    "pending": "commit/push/tag/publication and anonymous native updater checks"
+  },
+  "attempts": [
+    {
+      "outcome": "Sandbox authentication preflight unavailable; approved escalation PASS",
+      "detail": "Existing Git credential used; no credentials printed or substituted."
+    },
+    {
+      "outcome": "Cosmetic whitespace warning",
+      "detail": "git diff --check reported only README EOF blank line. The exact already tested ZIP was retained; no functional/integrity failure."
+    }
+  ],
+  "no_recurrent_authority_failure": true,
+  "production_intervention": false,
+  "new_infrastructure": false,
+  "private_evidence": ".cache/stable-resume/; snapshots/configs/logs/credentials excluded from public artifacts",
+  "initial_active_minutes": 10.41,
+  "initial_started_utc": "2027-01-01T14:33:08+00:00",
+  "local_gates_completed_utc": "2027-01-01T14:51:40.193995+00:00",
+  "stop": "STOP - READY FOR FINAL REVIEW after authorized Stable publication/public verification only."
+}

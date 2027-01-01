@@ -1,3 +1,24 @@
+# GitHub updates - Stable 1.0.0
+
+Current Stable tag: v1.0.0; installable asset: maintenance-reporter-1.0.0.zip.
+Release is Stable/Latest, not pre-release. Plugin basename remains
+maintenance-reporter/maintenance-reporter.php. RC8.5's existing QA channel can
+discover 1.0.0; after upgrade the runtime automatically uses the separate Stable
+cache/channel and rejects flagged AND unflagged pre-release versions by default.
+MAINTENANCE_REPORTER_PRERELEASE_UPDATES=true explicitly opts into QA;
+false explicitly restricts Stable. No settings mutation or automatic installation
+is forced. Existing native WordPress automatic-update preferences still apply.
+Anonymous exact release assets only; no source-archive/tag/branch fallback.
+
+Native RC8.5 upgrades retain initialization/history/settings/Client Access without
+reactivation or rewriting the outgoing stamp. Active jobs and the offline format
+retain the RC8.5 contract. Finish/discard jobs before downgrading to older runtimes
+that do not understand verified-per-file-v1. No common atomic files/DB snapshot.
+F12 CLOSED - VERIFIED; F03/F09 OPEN - ACCEPTED NON-BLOCKING. Older notes below
+describe their historical releases; current approval supersedes their blockers.
+
+---
+
 # GitHub updates - RC8.5
 
 Current pre-release: `v1.0.0-rc.8.5`, asset `maintenance-reporter-1.0.0-rc.8.5.zip`.

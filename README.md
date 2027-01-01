@@ -1,16 +1,13 @@
 # WordPress Maintenance Reporter
 
 Maintenance history, private monthly reports and browser-delivered backups for
-WordPress administrators.
+WordPress administrators. **Version: 1.0.0 - Stable**, approved 01/01/2027.
 
-**Version: 1.0.0-rc.8.2 — QA pre-release.**
-F12 caching compatibility passed local QA. F03 Direct Streaming, F09 hosting
-incident attribution and F12 affected-host Live QA remain open. No production
-installation or general hosting compatibility certification is included.
-
-Download the reviewed [RC8.2 installation ZIP](https://github.com/johnny57gr/wordpress-maintenance-reporter/releases/download/v1.0.0-rc.8.2/maintenance-reporter-1.0.0-rc.8.2.zip).
-See [RC8.2 release notes](docs/RELEASE-NOTES.md) and the
-[cache exclusion/restore rules](docs/PUBLIC-RESTORE.md).
+Download the [Stable installation ZIP](https://github.com/johnny57gr/wordpress-maintenance-reporter/releases/download/v1.0.0/maintenance-reporter-1.0.0.zip).
+See [release notes](https://github.com/johnny57gr/wordpress-maintenance-reporter/blob/main/docs/RELEASE-NOTES.md)
+and the bundled offline restore guide. RC8.5 is the approved functional baseline.
+F12 is CLOSED - VERIFIED. F03 and F09 remain OPEN - ACCEPTED NON-BLOCKING;
+F09 incident attribution is unconfirmed. Other deferred findings remain unchanged.
 
 ## Features
 
@@ -35,7 +32,7 @@ See [RC8.2 release notes](docs/RELEASE-NOTES.md) and the
 
 ## Requirements and supported profile
 
-| Component | RC8 requirement / scope |
+| Component | Stable requirement / scope |
 |---|---|
 | WordPress | Single-site; plugin header declares WordPress 7.1 or later |
 | PHP | 64-bit PHP 8.2 or later; targeted local validation on PHP 8.2 and 8.3 |
@@ -55,15 +52,17 @@ working cron/traffic, and expired state is removed on the next authorized use.
 
 PHP, webserver, proxy and account limits still apply. The plugin does not raise
 them. Other PHP versions, database platforms and hosting profiles are not
-certified by the local RC7 checks.
+certified by the scoped local checks.
 
 ## Installation
 
 Use an isolated test site first and retain an independently verified backup.
 
-1. When an approved installable pre-release ZIP is available, upload it under
-   **Plugins β†’ Add New β†’ Upload Plugin**, then activate it. Do not treat GitHub's
-   automatically generated source archive as an audited installable release.
+1. Upload maintenance-reporter-1.0.0.zip through **Plugins > Add New > Upload
+   Plugin**, then activate it. Active RC8.5 installations can use the native
+   updater without reactivation. Use the installation asset, not a GitHub source
+   archive. Stable defaults to Stable-only updates; deliberate pre-release opt-in
+   remains available through the deployment constant documented in GITHUB-UPDATES.md.
 2. For a source installation, create `wp-content/plugins/maintenance-reporter/`
    and copy `maintenance-reporter.php`, `uninstall.php` and the complete `src/`
    directory into it. Include `LICENSE`, `NOTICE` and `THIRD_PARTY_NOTICES.md`
@@ -74,7 +73,7 @@ Use an isolated test site first and retain an independently verified backup.
    the verification guidance below.
 
 No build step, Composer install or JavaScript framework is required to run the plugin. GitHub Releases updates use bundled Plugin Update Checker 6.0; see
-[update channels and release contract](docs/GITHUB-UPDATES.md). Deactivation is not an uninstall; stored data
+[update channels and release contract](https://github.com/johnny57gr/wordpress-maintenance-reporter/blob/main/docs/GITHUB-UPDATES.md). Deactivation is not an uninstall; stored data
 is preserved by default. Destructive uninstall cleanup requires the existing
 explicit opt-in setting and its safety checks.
 
@@ -89,7 +88,7 @@ For fallback downloads, allow multiple automatic downloads and use a unique
 empty destination. Keep the original numbered filenames and both manifest
 files. Local save completion is not certified by the fallback UI.
 
-Use [the offline restore guide](docs/PUBLIC-RESTORE.md) before relying on a
+Use [the offline restore guide](https://github.com/johnny57gr/wordpress-maintenance-reporter/blob/main/docs/PUBLIC-RESTORE.md) before relying on a
 Compatible backup. A transfer or server completion record is not proof of a
 successful restore. History/reports retain unknown/unverified semantics.
 
@@ -99,8 +98,11 @@ logs, tokens or configuration files to public issues.
 
 ## Known limits
 
-- **F03 remains OPEN.** Compatible Mode does not by itself prove the original
-  hosting issue fixed. See [RC7 release notes](docs/RELEASE-NOTES.md).
+- **F03 OPEN - ACCEPTED NON-BLOCKING LIMITATION.** Direct Mode uses a long
+  response that hosting/PHP/webserver/proxy/CDN limits may truncate. **Prefer
+  Compatible Mode on restrictive hosting.** It bounds file responses but cannot
+  override CPU, memory, I/O, disk, timeout or account resource limits. F09 remains
+  OPEN - ACCEPTED NON-BLOCKING, with incident attribution unconfirmed.
 - File parts start at 4 MiB and adapt up to 32 MiB, plus at most 256 KiB ZIP
   overhead. Explicit reduction halves the budget to a minimum 64 KiB and stops
   further growth for that job. Metadata/range-count/time bounds can close a part
@@ -135,16 +137,17 @@ logs, tokens or configuration files to public issues.
 
 ## Validation status
 
-RC7 has targeted isolated WordPress/WooCommerce checks on PHP 8.2/8.3, real
-Files/Full backups and independent SHA-256 restoration, approximately 68 MB SQL
-exports with native import/row verification, authorization and interruption
-checks, and Chrome folder/fallback validation. Earlier large-backup checks
-included an approximately 9 GB backup and a member over 4 GiB. These are scoped
-local results, not a universal compatibility claim. Actual bounded hosting
-quota and affected-hosting Live QA remain outstanding.
+Stable release checks target PHP 8.2/8.3, native fresh installation/activation,
+native RC8.5 upgrade without reactivation, history/settings/Client Access
+preservation, basic smoke, updater channels, exact package contents and a
+reproducible ZIP. RC8.5 backup/restore and earlier large-backup evidence remain
+scoped historical results, not newly repeated stress or universal certification.
+The owner-confirmed Kouseri Live Compatible Full and independent offline restore
+support F12 closure for that profile. Bounded quota and other deferred hosting,
+browser and compatibility matrices retain their recorded limits.
 
-Private environments, fixtures and raw evidence are intentionally not published.
-[Release notes](docs/RELEASE-NOTES.md) describe the public validation scope.
+Private environments, fixtures and raw evidence are not packaged. See the
+[release evidence](https://github.com/johnny57gr/wordpress-maintenance-reporter/blob/main/docs/stable-release-20270101.json).
 
 ## License and dependencies
 
@@ -158,7 +161,7 @@ attribution and the original dependency license. From a Git checkout, with Git
 and Python 3.10+ available, build a new archive using:
 
 ```sh
-python tools/build-release.py --output dist/maintenance-reporter-1.0.0-rc.7.2.zip
+python tools/build-release.py --output dist/maintenance-reporter-1.0.0.zip
 ```
 
 The builder preserves existing runtime bytes outside the updater/version integration, verifies archive
@@ -166,7 +169,3 @@ contents/CRC and refuses to overwrite an existing output. Keep previous archives
 separately before choosing a new destination. ZIPs remain excluded from Git;
 creating an archive does not create a tag or GitHub Release.
 
-## Project status
-
-RC7.2 is awaiting maintainer review as a pre-release with GitHub updates.
-No stable release is approved. Production readiness still depends on the open release gates above.
