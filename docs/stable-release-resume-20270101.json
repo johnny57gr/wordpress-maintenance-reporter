@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "status": "PRE-PUBLICATION GATES PASS - STABLE PUBLICATION AUTHORIZED",
+  "status": "PUBLISHED - STABLE/LATEST - ALL REQUIRED GATES PASS - STOP READY FOR FINAL REVIEW",
   "resume_started_utc": "2027-01-01T14:47:52+00:00",
   "owner_approval_date": "2027-01-01",
   "baseline": "Owner-approved RC8.5",
@@ -107,6 +107,15 @@
         "history_rendered": true,
         "authorized_database_snapshot_export": true,
         "sql_bytes": 1354304
+      },
+      "actual_installed_rc85_public_native_updater": {
+        "all_pass": true,
+        "installed_rc85_puc_discovers_stable": true,
+        "anonymous_wordpress_http": true,
+        "native_exact_asset_offer": true,
+        "stable_restored_initialized_exact_zip": true,
+        "outgoing_activation_stamp_unchanged": true,
+        "checkpoint_and_private_state_absent": true
       }
     },
     "83": {
@@ -171,6 +180,15 @@
         "history_rendered": true,
         "authorized_database_snapshot_export": true,
         "sql_bytes": 1129195
+      },
+      "actual_installed_rc85_public_native_updater": {
+        "all_pass": true,
+        "installed_rc85_puc_discovers_stable": true,
+        "anonymous_wordpress_http": true,
+        "native_exact_asset_offer": true,
+        "stable_restored_initialized_exact_zip": true,
+        "outgoing_activation_stamp_unchanged": true,
+        "checkpoint_and_private_state_absent": true
       }
     }
   },
@@ -250,8 +268,20 @@
     "No unrelated stress or broad hosting/browser matrices rerun; historical deferred results unchanged."
   ],
   "publication": {
-    "performed": false,
-    "pending": "commit/push/tag/publication and anonymous native updater checks"
+    "all_pass": true,
+    "release_url": "https://github.com/johnny57gr/wordpress-maintenance-reporter/releases/tag/v1.0.0",
+    "zip_url": "https://github.com/johnny57gr/wordpress-maintenance-reporter/releases/download/v1.0.0/maintenance-reporter-1.0.0.zip",
+    "sha256": "ec38a4e041f05e731b4cd4dfcd48167fc03a1541b4fe784294d1e9dd74600c39",
+    "bytes": 354154,
+    "anonymous_http_status": 200,
+    "public_exact_bytes": true,
+    "tag_main_commit": "f95f4d76fdd089da1374c4445fceb270d06c7779",
+    "prerelease": false,
+    "draft": false,
+    "latest_verified": true,
+    "performed": true,
+    "tag": "v1.0.0",
+    "release_commit": "f95f4d76fdd089da1374c4445fceb270d06c7779"
   },
   "attempts": [
     {
@@ -261,6 +291,14 @@
     {
       "outcome": "Cosmetic whitespace warning",
       "detail": "git diff --check reported only README EOF blank line. The exact already tested ZIP was retained; no functional/integrity failure."
+    },
+    {
+      "outcome": "Sandbox Git write denied; approved escalation PASS",
+      "detail": "No index lock deletion or permission workaround."
+    },
+    {
+      "outcome": "Sandbox anonymous HTTP connection refused; approved escalation PASS",
+      "detail": "Anonymous public verification retained no authentication headers. Native public checks followed PHP 8.2 then 8.3, after all local tests completed."
     }
   ],
   "no_recurrent_authority_failure": true,
@@ -270,5 +308,25 @@
   "initial_active_minutes": 10.41,
   "initial_started_utc": "2027-01-01T14:33:08+00:00",
   "local_gates_completed_utc": "2027-01-01T14:51:40.193995+00:00",
-  "stop": "STOP - READY FOR FINAL REVIEW after authorized Stable publication/public verification only."
+  "stop": "STOP - READY FOR FINAL REVIEW after authorized Stable publication/public verification only.",
+  "committed_reproducibility": {
+    "all_pass": true,
+    "commit": "f95f4d76fdd089da1374c4445fceb270d06c7779",
+    "all_202_entries_match_committed_sources": true,
+    "deterministic_committed_zip_exact": true,
+    "sha256": "ec38a4e041f05e731b4cd4dfcd48167fc03a1541b4fe784294d1e9dd74600c39"
+  },
+  "failed_evidence_preserved_sha256": "aa9529a6fff59e918e8465bb43a42c55790a1099c08aa2115aa2cf6e7e04ba52",
+  "final_qa_state": {
+    "82": "Stable exact ZIP active/initialized, outgoing RC8.5 activation stamp retained, checkpoint/private state absent",
+    "83": "Restored isolated fixture now Stable exact ZIP active/initialized, outgoing RC8.5 activation stamp retained, checkpoint/private state absent",
+    "temporary_client_grants": "Native test client removed on both PHP versions",
+    "fresh_fixture_files_configs": "Original pre-fresh plugin files/configs restored exactly after separate fresh databases passed; no production",
+    "automatic_test_history": "Retained in isolated QA databases; not published"
+  },
+  "completed_utc": "2027-01-01T15:04:15.691805+00:00",
+  "additional_elapsed_minutes": 16.39,
+  "total_active_elapsed_minutes": 26.8,
+  "total_wall_elapsed_minutes": 31.13,
+  "timing_scope": "Initial attempt plus resume active elapsed includes tool/approval/network waits; total wall also includes the gap awaiting the resume instruction. Evidence-only Git commit/push follows this timestamp."
 }
